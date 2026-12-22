@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The only scene in the build is `Assets/Scenes/GameplayScene.unity`.
 
-The codebase is a **scaffold**: it draws the map, spawns Pacman and the on-screen controls, and frames the camera. Pacman's start position is hardcoded in its prefab as (5, 2). That matches the `Pacman` cell today, but nothing reads the cell from `GridData` yet. Movement, ghost spawning/AI, catching and game over are not implemented, although constants, enums and helpers for them already exist (see below).
+The codebase is a **scaffold**: it draws the map, spawns a playable Pacman and the on-screen controls, and frames the camera. Ghost spawning/AI, catching and game over are not implemented, although constants, enums and helpers for them already exist (see below).
 
 ## Rule: never hand-edit `.meta`, `.unity` or `.prefab` files
 
@@ -21,19 +21,26 @@ Make the change through the Editor instead, with the CLI described under Command
 
 If the Editor is not running or a command cannot make the change, tell the user what to do in the Editor; do not fall back to editing the file.
 
+## Working rules
+
+- Keep the code simple and clear while developing the project.
+- Feel free to import and use any external packages.
+- Beyond the required features, visual additions are welcome as long as they do not make the code difficult to read.
+
 ## Commands
 
 The project includes `com.unity.pipeline`, so an open Editor can be driven with the `unity` CLI from the project root. A second Unity process cannot open the project while the Editor has it open.
 
 ```bash
 unity command editor status                       # is the Editor up and idle?
-unity command script recompile --wait             # compile after editing C#; exits 6 and prints errors on failure
+unity command script recompile                    # compile after editing C#
+unity command script recompile_status             # repeat until "completed"; lists compile errors
 unity command console get --level warn            # read console output
 unity command editor.playmode start               # run the open scene (stop with: editor.playmode stop)
 
 unity command test list
 unity command test run --mode editor --filter MyFixture.MyTest
-unity command test run --mode playmode --async-tests true --wait
+unity command test run --mode playmode --async-tests true   # then poll: test status
 
 unity build --target StandaloneWindows64 -o Build/<name>.exe   # batch mode; close the Editor first
 ```
@@ -58,9 +65,11 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Intended ghost AI.** `Scripts/AiStates/` holds an abstract state (`OnEnter`/`Update`) that shares a `GhostBlackboard`, currently empty. `GameMode` in `GameManager.cs` holds the global Scatter/Chase/GameOver mode. Tuning values (step durations, ghost count, staggered join delays, catch distance) are in `GameSettings`.
 
+**Pacman movement.** `Pacman` moves at constant speed towards `_targetCell`, one cell at a time, and picks the next cell on arrival. A requested turn is kept until it becomes possible; only a reversal takes effect between cells.
+
 ## Requirements
 
-From the Agave Games case study brief. It asks for simple, readable code; visual extras are welcome if they don't hurt readability, and any package may be added.
+From the Agave Games case study brief.
 
 - **Pacman** starts on the `Pacman` cell and moves like Google's Pac-Man. It cannot enter walls, the ghost house or the gate.
 - **Ghosts** start on `AiSpawnZone` cells and go through these states:

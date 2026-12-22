@@ -23,6 +23,7 @@ namespace CMP.Scripts
             var gridData = AssetDatabase.Instance.GridData;
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
             _inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);
+            _pacman.Initialize(gridData, _inputManager);
             CreateBackground(gridData);
             AdjustCamera(gridData);
         }
