@@ -66,6 +66,13 @@ namespace CMP.Scripts
             {
                 ghost.enabled = false;
             }
+
+            Invoke(nameof(ShowGameOverScreen), GameSettings.GameOverScreenDelay);
+        }
+
+        private void ShowGameOverScreen()
+        {
+            Instantiate(AssetDatabase.Instance.GameOverScreenPrefab);
         }
 
         private void CreateGhosts(GridData gridData)

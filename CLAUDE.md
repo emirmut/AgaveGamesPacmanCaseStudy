@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The only scene in the build is `Assets/Scenes/GameplayScene.unity`.
 
-All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. There is no restart, win condition, score or pellets.
+All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. A game over screen with a restart button was added on top of the brief. There is no win condition, score or pellets.
 
 ## Rule: never hand-edit `.meta`, `.unity` or `.prefab` files
 
@@ -65,7 +65,7 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Ghost AI.** `Ghost` moves cell by cell and asks its current state for a direction at every cell centre (`ChooseDirection`); `Update` on the state handles transitions. States live in `Scripts/AiStates/`, share a per-ghost `GhostBlackboard`, and each declares the cells it may enter (`AvailableCells`). The order is `InHouseState` -> `JoiningGameState` -> `ScatterState` -> `ChaseState`. `PathFinder` gives the first step of a shortest path.
 
-**Game mode.** `GameManager.GameMode` is global. A scattering ghost that sees Pacman calls `StartChase()`, and every joined ghost follows; the chase lasts until Pacman is caught. `GameManager` checks the catch distance each frame and ends the game. Tuning values are in `GameSettings`; `AiJoinDelays` needs one entry per ghost.
+**Game mode.** `GameManager.GameMode` is global. A scattering ghost that sees Pacman calls `StartChase()`, and every joined ghost follows; the chase lasts until Pacman is caught. `GameManager` checks the catch distance each frame and ends the game. After `GameOverScreenDelay` it shows the `GameOverScreen` prefab, whose button restarts by reloading the scene. Tuning values are in `GameSettings`; `AiJoinDelays` needs one entry per ghost.
 
 **Pacman movement.** `Pacman` moves at constant speed towards `_targetCell`, one cell at a time, and picks the next cell on arrival. A requested turn is kept until it becomes possible; only a reversal takes effect between cells.
 
@@ -81,7 +81,7 @@ From the Agave Games case study brief.
   - `Chase`: starts for **all joined ghosts** when any one of them has Pacman in line of sight in its movement direction (no wall between) and within a set distance. They take the shortest path to Pacman, but change direction only at corners.
 - **Losing:** when any ghost gets within the catch distance, the game stops and Pacman plays `FailAnimation`.
 
-The brief does not say when Chase ends (here: never, until Pacman is caught) or how far a ghost can see (here: `AiSightDistance`). It does not mention pellets, a score, a win condition or a restart. Ask the user before adding any of these.
+The brief does not say when Chase ends (here: never, until Pacman is caught) or how far a ghost can see (here: `AiSightDistance`). It does not mention pellets, a score or a win condition. Ask the user before adding any of these.
 
 ## Code conventions
 
