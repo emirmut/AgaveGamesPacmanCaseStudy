@@ -13,12 +13,20 @@ namespace CMP.Scripts
         private Direction _currentDirection;
         private Direction _requestedDirection;
 
+        public Vector2Int CurrentCell => Vector2Int.RoundToInt(transform.position);
+
         public void Initialize(GridData gridData, InputManager inputManager)
         {
             _gridData = gridData;
             _inputManager = inputManager;
             _targetCell = gridData.GetCoordsOfCellType(CellType.Pacman)[0];
             transform.position = (Vector2)_targetCell;
+        }
+
+        public void Fail()
+        {
+            enabled = false;
+            Animator.Play(FailAnimationName);
         }
 
         private void Update()
@@ -39,7 +47,7 @@ namespace CMP.Scripts
             _requestedDirection = input;
 
             // Turning back is the only turn allowed between two cells.
-            if (!IsAtTargetCell() && _requestedDirection == _currentDirection.Reverse())
+            if (!transform.IsAtCell(_targetCell) && _requestedDirection == _currentDirection.Reverse())
             {
                 SetDirection(_requestedDirection);
             }
@@ -49,20 +57,12 @@ namespace CMP.Scripts
         {
             while (distance > 0f)
             {
-                if (IsAtTargetCell() && !TryChooseDirection())
+                if (transform.IsAtCell(_targetCell) && !TryChooseDirection())
                 {
                     return;
                 }
 
-                var position = (Vector2)transform.position;
-                var nextPosition = Vector2.MoveTowards(position, _targetCell, distance);
-                transform.position = nextPosition;
-                distance -= Vector2.Distance(position, nextPosition);
-
-                if (!IsAtTargetCell())
-                {
-                    return;
-                }
+                distance = transform.MoveTowardsCell(_targetCell, distance);
             }
         }
 
@@ -94,11 +94,6 @@ namespace CMP.Scripts
         {
             var cell = _targetCell + direction.ToVector2Int();
             return direction != Direction.None && _gridData.GetCellAtOrDefault(cell, CellType.Invalid).GetIsMovable();
-        }
-
-        private bool IsAtTargetCell()
-        {
-            return (Vector2)transform.position == _targetCell;
         }
     }
 }
