@@ -1,0 +1,95 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The only scene in the build is `Assets/Scenes/GameplayScene.unity`.
+
+The codebase is a **scaffold**: it draws the map, spawns Pacman and the on-screen controls, and frames the camera. Pacman's start position is hardcoded in its prefab as (5, 2). That matches the `Pacman` cell today, but nothing reads the cell from `GridData` yet. Movement, ghost spawning/AI, catching and game over are not implemented, although constants, enums and helpers for them already exist (see below).
+
+## Rule: never hand-edit `.meta`, `.unity` or `.prefab` files
+
+Do not create or change these files with text tools (Edit, Write, `sed`, scripts, patches). They hold GUIDs and file IDs that Unity owns, and a bad edit silently breaks references. Reading and searching them is fine.
+
+Make the change through the Editor instead, with the CLI described under Commands:
+
+- **Scene:** `gameobject ...`, `component ...`, then `scene save`.
+- **Prefab:** `component set_field` / `set_properties` on the prefab asset, or the `prefab ...` commands.
+- **Move, rename, delete or copy an asset:** `asset move`, `asset delete`, `asset copy`. These keep the `.meta` in step and `asset move` preserves the GUID.
+- **New file:** let Unity generate the `.meta`, and commit it with the asset.
+
+If the Editor is not running or a command cannot make the change, tell the user what to do in the Editor; do not fall back to editing the file.
+
+## Commands
+
+The project includes `com.unity.pipeline`, so an open Editor can be driven with the `unity` CLI from the project root. A second Unity process cannot open the project while the Editor has it open.
+
+```bash
+unity command editor status                       # is the Editor up and idle?
+unity command script recompile --wait             # compile after editing C#; exits 6 and prints errors on failure
+unity command console get --level warn            # read console output
+unity command editor.playmode start               # run the open scene (stop with: editor.playmode stop)
+
+unity command test list
+unity command test run --mode editor --filter MyFixture.MyTest
+unity command test run --mode playmode --async-tests true --wait
+
+unity build --target StandaloneWindows64 -o Build/<name>.exe   # batch mode; close the Editor first
+```
+
+`unity command <group>` lists a group's commands and flags. More detail is in `Library/PackageCache/com.unity.pipeline@*/.claude/skills/unity-pipeline/SKILL.md`.
+
+There are no tests and no lint setup yet. There are also no asmdefs: game code compiles into `Assembly-CSharp`, which a test asmdef cannot reference. Adding tests means first giving `Assets/CMP/Scripts` an asmdef (and `Assets/CMP/Editor` an Editor one). If game code uses DOTween's module extensions, `Assets/DOTween/Modules` needs an asmdef too.
+
+## Architecture
+
+**Bootstrap.** `GameManager` is the only game script placed in the scene. In `Start` it instantiates everything else from prefabs obtained through `AssetDatabase.Instance`, a plain C# singleton that loads by name from `Assets/CMP/Resources/`. Renaming an asset there breaks its load silently (null). New shared prefabs or settings should be added as fields on that class.
+
+**Board.** `GridData` (ScriptableObject) is the source of truth for the level: a flat `CellType[]` indexed `y * Width + x`, with y = 0 at the bottom. It is edited by painting cells in the custom inspector, `GridDataEditor`. `CellType` is serialized by integer value, so only append new members; reordering corrupts the level.
+
+- The level is 11x11. The house is two rows high: the three `AiSpawnZone` cells and three `Empty` cells above them, below the gate. So `Empty` does not always mean "outside the house".
+- `Pacman` marks Pacman's start cell, `AiSpawnZone` the ghost house, `AiGate` its exit, and `JoinGameCell` the cell outside the gate.
+- Pacman's walkable cells are given by `CellType.GetIsMovable()`. `GridData.IsCellMovable` takes an explicit list of allowed cells instead, for movers with different rules, such as ghosts leaving through the gate.
+
+**Coordinates.** One cell is one world unit, and cell `(x, y)` is centred at world `(x, y)`. The map sprite is offset by -0.5 to match. No colliders or physics are involved in the board; the map is a single texture generated at runtime by `MapTextureGenerator`, styled by the `MapVisualSettings` asset.
+
+**Input.** The `InputManager` prefab is a UI canvas with four direction buttons. The last press is buffered and read with `ConsumeInput()`, which also clears it, so it should have a single consumer. `Direction` is declared in `InputManager.cs`; its conversions (`ToVector2Int`, `Reverse`, `ToQuaternion`, ...) are in `Extensions.cs`.
+
+**Intended ghost AI.** `Scripts/AiStates/` holds an abstract state (`OnEnter`/`Update`) that shares a `GhostBlackboard`, currently empty. `GameMode` in `GameManager.cs` holds the global Scatter/Chase/GameOver mode. Tuning values (step durations, ghost count, staggered join delays, catch distance) are in `GameSettings`.
+
+## Requirements
+
+From the Agave Games case study brief. It asks for simple, readable code; visual extras are welcome if they don't hurt readability, and any package may be added.
+
+- **Pacman** starts on the `Pacman` cell and moves like Google's Pac-Man. It cannot enter walls, the ghost house or the gate.
+- **Ghosts** start on `AiSpawnZone` cells and go through these states:
+  - `InHouse`: initial state; move up and down inside the house.
+  - `JoiningGame`: leave through `AiGate` to `JoinGameCell`, one ghost at a time on staggered delays. A ghost that has joined never goes back into the house.
+  - `Scatter`: pick a random direction at every corner (a cell where the ghost can change direction). Reverse only when there is no other way to go.
+  - `Chase`: starts for **all joined ghosts** when any one of them has Pacman in line of sight in its movement direction (no wall between) and within a set distance. They take the shortest path to Pacman, but change direction only at corners.
+- **Losing:** when any ghost gets within the catch distance, the game stops and Pacman plays `FailAnimation`.
+
+The brief does not say when Chase ends, how far a ghost can see, or whether there are pellets, a score or a win condition. Ask the user before adding any of these beyond what the task needs.
+
+## Code conventions
+
+Follow the existing code in `Assets/CMP/`:
+
+- **Namespaces:** `CMP.Scripts` for game code, `CMP.Scripts.AiStates`, `CMP.Scripts.Helper`, and `CMP.Editor` for editor code. `BoardData/` has no namespace of its own; it uses `CMP.Scripts`. Block-scoped, never file-scoped.
+- **Naming:** PascalCase for types, methods, properties, constants and public fields; `_camelCase` for private fields; camelCase for locals and parameters. `MapVisualSettings` (camelCase public fields) and `CELL_SIZE` in `GridDataEditor` are exceptions: don't copy them, and don't rename the serialized fields, which would lose their saved values.
+- **Inspector references** are public PascalCase fields (`public Button LeftButton;`), not `[SerializeField] private`.
+- **Style:** 4 spaces, Allman braces, `var` for locals, explicit `private`, target-typed `new()` for fields. Always use braces, except for a one-line guard such as `if (...) continue;`.
+- **Placement:** one main type per file, named after it; a small related enum may sit above it. Tuning values go in `GameSettings`, and conversions on `Direction`, `CellType` or `Vector2Int` go in `Extensions`.
+- **Grid positions** are `Vector2Int`. Use `Direction` rather than raw vectors for facing and input.
+- Use `Debug.Assert` for states that should be impossible. Keep comments rare and only for what the code cannot show.
+- Keep it simple: no new frameworks, dependency injection or abstractions without a present need.
+
+## Gotchas
+
+- `CMP.Scripts.AssetDatabase` shadows `UnityEditor.AssetDatabase` inside the `CMP` namespaces. Fully qualify the Unity one in editor code.
+- `GhostState` exists twice: the enum `CMP.Scripts.GhostState` (in `Ghost.cs`) and the abstract class `CMP.Scripts.AiStates.GhostState`.
+- Active input handling is set to the new Input System only, so `UnityEngine.Input` calls throw and the EventSystem must keep its `InputSystemUIInputModule` (not `StandaloneInputModule`).
+- The `InputManager` canvas scales with screen size: reference 1080x2160, Expand mode. The buttons are placed around the centre and reach about 1030 units below it, so a smaller reference height would push them off screen.
+- `Assets/ProjectSettings/` and `Assets/Packages/` are leftovers from the original Unity 2022.3 project and have no effect. The real ones are at the repository root.
+- DOTween is vendored as a DLL in `Assets/DOTween/`, not managed by the Package Manager.
