@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The only scene in the build is `Assets/Scenes/GameplayScene.unity`.
+Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The build has two scenes in `Assets/Scenes/`: `MainMenuScene` (first) and `GameplayScene`, which also runs on its own in the Editor.
 
-All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. Extras on top of the brief: a restart button during play, and a game over screen with restart and quit buttons. There is no win condition, score or pellets.
+All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. Extras on top of the brief: a main menu, a settings screen, music and sound effects, restart, settings and main menu buttons during play, and a game over screen with restart, main menu and quit buttons. The menu's Select Level button is disabled until level selection exists. There is no win condition, score or pellets.
 
 ## Rule: never hand-edit `.meta`, `.unity` or `.prefab` files
 
@@ -55,7 +55,7 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 ## Architecture
 
-**Bootstrap.** `GameManager` is the only game script placed in the scene. In `Start` it instantiates everything else from prefabs obtained through `AssetDatabase.Instance`, a plain C# singleton that loads by name from `Assets/CMP/Resources/`. Renaming an asset there breaks its load silently (null). New shared prefabs or settings should be added as fields on that class.
+**Bootstrap.** `GameManager` is the only game script placed in `GameplayScene`, and the `MainMenu` prefab the only one in `MainMenuScene`. In `Start` it instantiates everything else from prefabs obtained through `AssetDatabase.Instance`, a plain C# singleton that loads by name from `Assets/CMP/Resources/`. Renaming an asset there breaks its load silently (null). New shared prefabs or settings should be added as fields on that class.
 
 **Board.** `GridData` (ScriptableObject) is the source of truth for the level: a flat `CellType[]` indexed `y * Width + x`, with y = 0 at the bottom. It is edited by painting cells in the custom inspector, `GridDataEditor`. `CellType` is serialized by integer value, so only append new members; reordering corrupts the level.
 
@@ -69,7 +69,11 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Ghost AI.** `Ghost` moves cell by cell and asks its current state for a direction at every cell centre (`ChooseDirection`); `Update` on the state handles transitions. States live in `Scripts/AiStates/`, share a per-ghost `GhostBlackboard`, and each declares the cells it may enter (`AvailableCells`). The order is `InHouseState` -> `JoiningGameState` -> `ScatterState` -> `ChaseState`. `PathFinder` gives the first step of a shortest path.
 
-**Game mode.** `GameManager.GameMode` is global. A scattering ghost that sees Pacman calls `StartChase()`, and every joined ghost follows; the chase lasts until Pacman is caught. `GameManager` checks the catch distance each frame and ends the game. After `GameOverScreenDelay` it shows the `GameOverScreen` prefab, with restart and quit buttons. The `GameHud` prefab has the in-game restart button. All of them use `GameManager.Restart()` (reloads the scene) and `GameManager.Quit()` (stops Play Mode in the Editor). Tuning values are in `GameSettings`; `AiJoinDelays` needs one entry per ghost.
+**Game mode.** `GameManager.GameMode` is global. A scattering ghost that sees Pacman calls `StartChase()`, and every joined ghost follows; the chase lasts until Pacman is caught. `GameManager` checks the catch distance each frame and ends the game. After `GameOverScreenDelay` it shows the `GameOverScreen` prefab, with restart, main menu and quit buttons. The `GameHud` prefab has the in-game restart, settings and main menu buttons. They use `GameManager.OpenMainMenu()`, `GameManager.Restart()` (reloads the scene) and `GameManager.Quit()` (stops Play Mode in the Editor). Tuning values are in `GameSettings`; `AiJoinDelays` needs one entry per ghost.
+
+**Level start.** `GameManager.StartLevel` keeps Pacman and the ghosts disabled, with `ReadyText` showing, until the opening music ends. After `GameManager.Restart()` this wait is skipped (`_isRestarting`). Ghost join delays count from that point.
+
+**Audio and settings.** `AudioManager.Instance` creates itself from its prefab on first use and survives scene changes. It holds all clips, plays one music track at a time, and saves the Music and SFX volumes in `PlayerPrefs`. Add `ButtonClickSound` to a button for the click sound. `SettingsScreen` pauses the game with `Time.timeScale` while open. Long music clips use the Streaming load type. The Level 2-5 and Level Completed clips are not used yet.
 
 **Pacman movement.** `Pacman` moves at constant speed towards `_targetCell`, one cell at a time, and picks the next cell on arrival. A requested turn is kept until it becomes possible; only a reversal takes effect between cells.
 
@@ -104,6 +108,7 @@ Follow the existing code in `Assets/CMP/`:
 
 - `CMP.Scripts.AssetDatabase` shadows `UnityEditor.AssetDatabase` inside the `CMP` namespaces. Fully qualify the Unity one in editor code.
 - Active input handling is set to the new Input System only, so `UnityEngine.Input` calls throw and the EventSystem must keep its `InputSystemUIInputModule` (not `StandaloneInputModule`).
+- The camera is raised by `GameSettings.CameraVerticalOffset` so the `GameHud` buttons fit above the map. The map and the UI are only aligned by these numbers, so check both when changing either.
 - The `InputManager` canvas scales with screen size: reference 1080x2160, Expand mode. The buttons are placed around the centre and reach about 1030 units below it, so a smaller reference height would push them off screen.
 - `Assets/ProjectSettings/` and `Assets/Packages/` are leftovers from the original Unity 2022.3 project and have no effect. The real ones are at the repository root.
 - DOTween is vendored as a DLL in `Assets/DOTween/`, not managed by the Package Manager.
