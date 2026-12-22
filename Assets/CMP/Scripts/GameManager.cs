@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using CMP.Scripts.AiStates;
 using CMP.Scripts.Helper;
@@ -17,6 +18,7 @@ namespace CMP.Scripts
     {
         private Pacman _pacman;
         private InputManager _inputManager;
+        private GameHud _gameHud;
         private readonly List<Ghost> _ghosts = new();
 
         public GameMode GameMode { get; private set; } = GameMode.Scatter;
@@ -27,10 +29,33 @@ namespace CMP.Scripts
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
             _inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);
             _pacman.Initialize(gridData, _inputManager);
-            Instantiate(AssetDatabase.Instance.GameHudPrefab);
+            _gameHud = Instantiate(AssetDatabase.Instance.GameHudPrefab);
             CreateGhosts(gridData);
             CreateBackground(gridData);
             AdjustCamera(gridData);
+            StartCoroutine(StartLevel());
+        }
+
+        // Everyone waits until the opening music has finished.
+        private IEnumerator StartLevel()
+        {
+            var openingMusic = AudioManager.Instance.BeforeLevelStartMusic;
+            SetCharactersEnabled(false);
+            AudioManager.Instance.PlayMusic(openingMusic, false);
+            yield return new WaitForSecondsRealtime(openingMusic.length);
+
+            _gameHud.ReadyText.enabled = false;
+            SetCharactersEnabled(true);
+            AudioManager.Instance.PlayMusic(AudioManager.Instance.LevelMusic);
+        }
+
+        private void SetCharactersEnabled(bool isEnabled)
+        {
+            _pacman.enabled = isEnabled;
+            foreach (var ghost in _ghosts)
+            {
+                ghost.enabled = isEnabled;
+            }
         }
 
         private void Update()
@@ -58,7 +83,13 @@ namespace CMP.Scripts
 
         public void StartChase()
         {
+            if (GameMode != GameMode.Scatter)
+            {
+                return;
+            }
+
             GameMode = GameMode.Chase;
+            AudioManager.Instance.PlayMusic(AudioManager.Instance.ChaseMusic);
         }
 
         private bool IsPacmanCaught()
@@ -78,12 +109,10 @@ namespace CMP.Scripts
         private void EndGame()
         {
             GameMode = GameMode.GameOver;
+            SetCharactersEnabled(false);
             _pacman.Fail();
-            foreach (var ghost in _ghosts)
-            {
-                ghost.enabled = false;
-            }
-
+            AudioManager.Instance.StopMusic();
+            AudioManager.Instance.PlaySfx(AudioManager.Instance.DeathSfx);
             Invoke(nameof(ShowGameOverScreen), GameSettings.GameOverScreenDelay);
         }
 
@@ -129,7 +158,7 @@ namespace CMP.Scripts
         {
             var mainCamera = Camera.main;
             mainCamera.orthographicSize = gridData.Height + GameSettings.CameraPadding;
-            mainCamera.transform.position = new Vector3(gridData.Width / 2f - 0.5f, 0f, -10f);
+            mainCamera.transform.position = new Vector3(gridData.Width / 2f - 0.5f, GameSettings.CameraVerticalOffset, -10f);
         }
     }
 }

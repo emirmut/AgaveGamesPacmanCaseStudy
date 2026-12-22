@@ -25,7 +25,6 @@ namespace CMP.Scripts
 
         public void Fail()
         {
-            enabled = false;
             Animator.Play(FailAnimationName);
         }
 

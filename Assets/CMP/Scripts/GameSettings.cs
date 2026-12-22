@@ -16,5 +16,11 @@ namespace CMP.Scripts
             { Direction.Left, Direction.Right, Direction.Up, Direction.Down };
 
         public static float CameraPadding = 1f;
+        // Moves the camera up, leaving room above the map for the buttons.
+        public const float CameraVerticalOffset = 1f;
+
+        public const string GameplaySceneName = "GameplayScene";
+        public const float DefaultMusicVolume = 0.15f;
+        public const float DefaultSfxVolume = 1f;
     }
 }
