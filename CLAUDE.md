@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The build has two scenes in `Assets/Scenes/`: `MainMenuScene` (first) and `GameplayScene`, which also runs on its own in the Editor.
 
-All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. Extras on top of the brief: a main menu, a settings screen, music and sound effects, a restart button during play, and a game over screen with restart and quit buttons. The menu's Select Level button is disabled until level selection exists. There is no win condition, score or pellets.
+All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. Extras on top of the brief: a main menu, a settings screen, music and sound effects, restart, settings and main menu buttons during play, and a game over screen with restart, main menu and quit buttons. The menu's Select Level button is disabled until level selection exists. There is no win condition, score or pellets.
 
 ## Rule: never hand-edit `.meta`, `.unity` or `.prefab` files
 
@@ -69,9 +69,9 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Ghost AI.** `Ghost` moves cell by cell and asks its current state for a direction at every cell centre (`ChooseDirection`); `Update` on the state handles transitions. States live in `Scripts/AiStates/`, share a per-ghost `GhostBlackboard`, and each declares the cells it may enter (`AvailableCells`). The order is `InHouseState` -> `JoiningGameState` -> `ScatterState` -> `ChaseState`. `PathFinder` gives the first step of a shortest path.
 
-**Game mode.** `GameManager.GameMode` is global. A scattering ghost that sees Pacman calls `StartChase()`, and every joined ghost follows; the chase lasts until Pacman is caught. `GameManager` checks the catch distance each frame and ends the game. After `GameOverScreenDelay` it shows the `GameOverScreen` prefab, with restart and quit buttons. The `GameHud` prefab has the in-game restart and settings buttons. The restart and quit buttons use `GameManager.Restart()` (reloads the scene) and `GameManager.Quit()` (stops Play Mode in the Editor). Tuning values are in `GameSettings`; `AiJoinDelays` needs one entry per ghost.
+**Game mode.** `GameManager.GameMode` is global. A scattering ghost that sees Pacman calls `StartChase()`, and every joined ghost follows; the chase lasts until Pacman is caught. `GameManager` checks the catch distance each frame and ends the game. After `GameOverScreenDelay` it shows the `GameOverScreen` prefab, with restart, main menu and quit buttons. The `GameHud` prefab has the in-game restart, settings and main menu buttons. They use `GameManager.OpenMainMenu()`, `GameManager.Restart()` (reloads the scene) and `GameManager.Quit()` (stops Play Mode in the Editor). Tuning values are in `GameSettings`; `AiJoinDelays` needs one entry per ghost.
 
-**Level start.** `GameManager.StartLevel` keeps Pacman and the ghosts disabled, with `ReadyText` showing, until the opening music ends. Ghost join delays count from that point.
+**Level start.** `GameManager.StartLevel` keeps Pacman and the ghosts disabled, with `ReadyText` showing, until the opening music ends. After `GameManager.Restart()` this wait is skipped (`_isRestarting`). Ghost join delays count from that point.
 
 **Audio and settings.** `AudioManager.Instance` creates itself from its prefab on first use and survives scene changes. It holds all clips, plays one music track at a time, and saves the Music and SFX volumes in `PlayerPrefs`. Add `ButtonClickSound` to a button for the click sound. `SettingsScreen` pauses the game with `Time.timeScale` while open. Long music clips use the Streaming load type. The Level 2-5 and Level Completed clips are not used yet.
 

@@ -17,8 +17,9 @@ namespace CMP.Scripts
 
         public static float CameraPadding = 1f;
         // Moves the camera up, leaving room above the map for the buttons.
-        public const float CameraVerticalOffset = 1f;
+        public const float CameraVerticalOffset = 1.6f;
 
+        public const string MainMenuSceneName = "MainMenuScene";
         public const string GameplaySceneName = "GameplayScene";
         public const float DefaultMusicVolume = 0.15f;
         public const float DefaultSfxVolume = 1f;

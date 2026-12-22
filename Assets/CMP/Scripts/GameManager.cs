@@ -16,6 +16,9 @@ namespace CMP.Scripts
 
     public class GameManager : MonoBehaviour
     {
+        // Static, so it survives reloading the scene.
+        private static bool _isRestarting;
+
         private Pacman _pacman;
         private InputManager _inputManager;
         private GameHud _gameHud;
@@ -36,14 +39,18 @@ namespace CMP.Scripts
             StartCoroutine(StartLevel());
         }
 
-        // Everyone waits until the opening music has finished.
         private IEnumerator StartLevel()
         {
-            var openingMusic = AudioManager.Instance.BeforeLevelStartMusic;
-            SetCharactersEnabled(false);
-            AudioManager.Instance.PlayMusic(openingMusic, false);
-            yield return new WaitForSecondsRealtime(openingMusic.length);
+            if (!_isRestarting)
+            {
+                // Everyone waits until the opening music has finished.
+                var openingMusic = AudioManager.Instance.BeforeLevelStartMusic;
+                SetCharactersEnabled(false);
+                AudioManager.Instance.PlayMusic(openingMusic, false);
+                yield return new WaitForSecondsRealtime(openingMusic.length);
+            }
 
+            _isRestarting = false;
             _gameHud.ReadyText.enabled = false;
             SetCharactersEnabled(true);
             AudioManager.Instance.PlayMusic(AudioManager.Instance.LevelMusic);
@@ -68,7 +75,13 @@ namespace CMP.Scripts
 
         public static void Restart()
         {
+            _isRestarting = true;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        public static void OpenMainMenu()
+        {
+            SceneManager.LoadScene(GameSettings.MainMenuSceneName);
         }
 
         public static void Quit()
