@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CMP.Scripts.AiStates;
 using CMP.Scripts.Helper;
 using UnityEngine;
 
@@ -15,8 +16,9 @@ namespace CMP.Scripts
     {
         private Pacman _pacman;
         private InputManager _inputManager;
-        private GameMode _gameMode = GameMode.Scatter;
         private readonly List<Ghost> _ghosts = new();
+
+        public GameMode GameMode { get; private set; } = GameMode.Scatter;
 
         private void Start()
         {
@@ -24,8 +26,67 @@ namespace CMP.Scripts
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
             _inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);
             _pacman.Initialize(gridData, _inputManager);
+            CreateGhosts(gridData);
             CreateBackground(gridData);
             AdjustCamera(gridData);
+        }
+
+        private void Update()
+        {
+            if (GameMode != GameMode.GameOver && IsPacmanCaught())
+            {
+                EndGame();
+            }
+        }
+
+        public void StartChase()
+        {
+            GameMode = GameMode.Chase;
+        }
+
+        private bool IsPacmanCaught()
+        {
+            foreach (var ghost in _ghosts)
+            {
+                var distance = Vector2.Distance(ghost.transform.position, _pacman.transform.position);
+                if (distance < GameSettings.CatchDistance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void EndGame()
+        {
+            GameMode = GameMode.GameOver;
+            _pacman.Fail();
+            foreach (var ghost in _ghosts)
+            {
+                ghost.enabled = false;
+            }
+        }
+
+        private void CreateGhosts(GridData gridData)
+        {
+            var spawnCells = gridData.GetCoordsOfCellType(CellType.AiSpawnZone);
+            for (var i = 0; i < GameSettings.AiCharacterCount; i++)
+            {
+                var ghost = Instantiate(AssetDatabase.Instance.Ghost);
+                var blackboard = new GhostBlackboard
+                {
+                    Ghost = ghost,
+                    Pacman = _pacman,
+                    GridData = gridData,
+                    GameManager = this,
+                    JoinDelay = GameSettings.AiJoinDelays[i],
+                };
+
+                // Ghosts share cells if there are more of them than spawn cells.
+                ghost.Initialize(blackboard, spawnCells[i % spawnCells.Count]);
+                _ghosts.Add(ghost);
+            }
         }
 
         private void CreateBackground(GridData gridData)

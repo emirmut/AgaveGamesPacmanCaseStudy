@@ -75,6 +75,19 @@ namespace CMP.Scripts
             return Direction.None;
         }
 
+        public static bool IsAtCell(this Transform transform, Vector2Int cell)
+        {
+            return (Vector2)transform.position == cell;
+        }
+
+        // Returns the distance left over after reaching the cell, or 0 if it was not reached.
+        public static float MoveTowardsCell(this Transform transform, Vector2Int cell, float distance)
+        {
+            var position = (Vector2)transform.position;
+            transform.position = Vector2.MoveTowards(position, cell, distance);
+            return transform.IsAtCell(cell) ? distance - Vector2.Distance(position, cell) : 0f;
+        }
+
         public static Quaternion ToQuaternion(this Direction dir)
         {
             switch (dir)

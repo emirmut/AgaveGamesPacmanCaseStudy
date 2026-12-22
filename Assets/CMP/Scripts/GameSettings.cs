@@ -2,10 +2,13 @@ namespace CMP.Scripts
 {
     public static class GameSettings
     {
-        public const float AiMovementDuration = 0.25f;
+        public const float AiMovementDuration = 0.25f; // increase this if pacman gets caught easily
         public const float PacmanMovementDuration = 0.25f;
         public const int AiCharacterCount = 3;
+        // Seconds each ghost waits in the house; needs one entry per ghost.
         public static readonly float[] AiJoinDelays = { 3f, 6f, 9f };
+        // How many cells ahead a ghost can see Pacman.
+        public const int AiSightDistance = 5;
         public static float CatchDistance = 1f;
         public static readonly Direction[] DirectionsToCheck =
             { Direction.Left, Direction.Right, Direction.Up, Direction.Down };
