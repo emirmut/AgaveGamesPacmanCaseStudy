@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CMP.Scripts.AiStates;
 using CMP.Scripts.Helper;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CMP.Scripts
 {
@@ -26,6 +27,7 @@ namespace CMP.Scripts
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
             _inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);
             _pacman.Initialize(gridData, _inputManager);
+            Instantiate(AssetDatabase.Instance.GameHudPrefab);
             CreateGhosts(gridData);
             CreateBackground(gridData);
             AdjustCamera(gridData);
@@ -37,6 +39,21 @@ namespace CMP.Scripts
             {
                 EndGame();
             }
+        }
+
+        public static void Restart()
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        public static void Quit()
+        {
+#if UNITY_EDITOR
+            // Application.Quit does nothing in the Editor.
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         public void StartChase()

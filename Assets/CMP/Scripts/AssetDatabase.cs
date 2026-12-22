@@ -8,6 +8,7 @@ namespace CMP.Scripts
 
         public Pacman PacmanPrefab = Resources.Load<Pacman>("Pacman");
         public InputManager InputManagerPrefab = Resources.Load<InputManager>("InputManager");
+        public GameHud GameHudPrefab = Resources.Load<GameHud>("GameHud");
         public GameOverScreen GameOverScreenPrefab = Resources.Load<GameOverScreen>("GameOverScreen");
         public GridData GridData = Resources.Load<GridData>("GridData");
         public Ghost Ghost = Resources.Load<Ghost>("Ghost");

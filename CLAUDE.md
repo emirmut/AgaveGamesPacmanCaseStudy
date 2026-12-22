@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The only scene in the build is `Assets/Scenes/GameplayScene.unity`.
 
-All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. A game over screen with a restart button was added on top of the brief. There is no win condition, score or pellets.
+All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. Extras on top of the brief: a restart button during play, and a game over screen with restart and quit buttons. There is no win condition, score or pellets.
 
 ## Rule: never hand-edit `.meta`, `.unity` or `.prefab` files
 
@@ -26,6 +26,10 @@ If the Editor is not running or a command cannot make the change, tell the user 
 - Keep the code simple and clear while developing the project.
 - Feel free to import and use any external packages.
 - Beyond the required features, visual additions are welcome as long as they do not make the code difficult to read.
+
+## Branches
+
+Work the brief asks for goes to `main`. Extra features go on their own branch based on `extras`, and their pull requests target `extras`, not `main`.
 
 ## Commands
 
@@ -65,7 +69,7 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Ghost AI.** `Ghost` moves cell by cell and asks its current state for a direction at every cell centre (`ChooseDirection`); `Update` on the state handles transitions. States live in `Scripts/AiStates/`, share a per-ghost `GhostBlackboard`, and each declares the cells it may enter (`AvailableCells`). The order is `InHouseState` -> `JoiningGameState` -> `ScatterState` -> `ChaseState`. `PathFinder` gives the first step of a shortest path.
 
-**Game mode.** `GameManager.GameMode` is global. A scattering ghost that sees Pacman calls `StartChase()`, and every joined ghost follows; the chase lasts until Pacman is caught. `GameManager` checks the catch distance each frame and ends the game. After `GameOverScreenDelay` it shows the `GameOverScreen` prefab, whose button restarts by reloading the scene. Tuning values are in `GameSettings`; `AiJoinDelays` needs one entry per ghost.
+**Game mode.** `GameManager.GameMode` is global. A scattering ghost that sees Pacman calls `StartChase()`, and every joined ghost follows; the chase lasts until Pacman is caught. `GameManager` checks the catch distance each frame and ends the game. After `GameOverScreenDelay` it shows the `GameOverScreen` prefab, with restart and quit buttons. The `GameHud` prefab has the in-game restart button. All of them use `GameManager.Restart()` (reloads the scene) and `GameManager.Quit()` (stops Play Mode in the Editor). Tuning values are in `GameSettings`; `AiJoinDelays` needs one entry per ghost.
 
 **Pacman movement.** `Pacman` moves at constant speed towards `_targetCell`, one cell at a time, and picks the next cell on arrival. A requested turn is kept until it becomes possible; only a reversal takes effect between cells.
 
