@@ -51,7 +51,7 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 ## Architecture
 
-**Bootstrap.** `GameManager` is the only game script placed in the scene. In `Start` it instantiates everything else from prefabs obtained through `AssetDatabase.Instance`, a plain C# singleton that loads by name from `Assets/CMP/Resources/`. Renaming an asset there breaks its load silently (null). New shared prefabs or settings should be added as fields on that class.
+**Bootstrap.** `GameManager` is the only game script placed in the scene. In `Start` it instantiates everything else from prefabs obtained through `AssetDatabase.Instance`, a plain C# singleton that loads by name from `Assets/CMP/Resources/`. Renaming an asset there breaks its load silently (null). New shared prefabs or settings should be added as fields on that class. `GameManager` creates the level and applies the rules; `LevelView` creates the map and sets the camera.
 
 **Board.** `GridData` (ScriptableObject) is the source of truth for the level: a flat `CellType[]` indexed `y * Width + x`, with y = 0 at the bottom. It is edited by painting cells in the custom inspector, `GridDataEditor`. `CellType` is serialized by integer value, so only append new members; reordering corrupts the level.
 
@@ -63,7 +63,7 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Input.** The `InputManager` prefab is a UI canvas with four direction buttons. The last press is buffered and read with `ConsumeInput()`, which also clears it, so it should have a single consumer. `Direction` is declared in `InputManager.cs`; its conversions (`ToVector2Int`, `Reverse`, `ToQuaternion`, ...) are in `Extensions.cs`.
 
-**Ghost AI.** `Ghost` moves cell by cell and asks its current state for a direction at every cell centre (`ChooseDirection`); `Update` on the state handles transitions. States live in `Scripts/AiStates/`, share a per-ghost `GhostBlackboard`, and each declares the cells it may enter (`AvailableCells`). The order is `InHouseState` -> `JoiningGameState` -> `ScatterState` -> `ChaseState`. `PathFinder` gives the first step of a shortest path.
+**Ghost AI.** `Ghost` moves cell by cell and asks its current state for a direction at every cell centre (`ChooseDirection`); `Update` on the state handles transitions. States live in `Scripts/AiStates/`, share a per-ghost `GhostBlackboard`, and each declares the cells it may enter (`AvailableCells`). The order is `InHouseState` -> `JoiningGameState` -> `ScatterState` -> `ChaseState`. Ghosts in the maze share `GhostState.MazeCells`. `PathFinder` gives the first step of a shortest path; it reuses its collections, so it creates no garbage.
 
 **Game mode.** `GameManager.GameMode` is global. A scattering ghost that sees Pacman calls `StartChase()`, and every joined ghost follows; the chase lasts until Pacman is caught. `GameManager` checks the catch distance each frame and ends the game. After `GameOverScreenDelay` it shows the `GameOverScreen` prefab, whose button restarts by reloading the scene. Tuning values are in `GameSettings`; `AiJoinDelays` needs one entry per ghost.
 

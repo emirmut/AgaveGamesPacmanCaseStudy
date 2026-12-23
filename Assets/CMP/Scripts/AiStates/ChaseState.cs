@@ -9,12 +9,7 @@ namespace CMP.Scripts.AiStates
         {
         }
 
-        protected override List<CellType> AvailableCells { get; } = new()
-            { CellType.Empty, CellType.Pacman, CellType.JoinGameCell };
-
-        public override void Update()
-        {
-        }
+        protected override List<CellType> AvailableCells => MazeCells;
 
         public override Direction ChooseDirection()
         {
