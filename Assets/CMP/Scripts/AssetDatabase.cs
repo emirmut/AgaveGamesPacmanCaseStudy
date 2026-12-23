@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 namespace CMP.Scripts
@@ -12,7 +13,11 @@ namespace CMP.Scripts
         public SettingsScreen SettingsScreenPrefab = Resources.Load<SettingsScreen>("SettingsScreen");
         public GameHud GameHudPrefab = Resources.Load<GameHud>("GameHud");
         public GameOverScreen GameOverScreenPrefab = Resources.Load<GameOverScreen>("GameOverScreen");
-        public GridData GridData = Resources.Load<GridData>("GridData");
+        public LevelCompletedScreen LevelCompletedScreenPrefab = Resources.Load<LevelCompletedScreen>("LevelCompletedScreen");
+        public LevelSelectScreen LevelSelectScreenPrefab = Resources.Load<LevelSelectScreen>("LevelSelectScreen");
+        public GridData[] Levels = Enumerable.Range(1, GameSettings.LevelCount)
+            .Select(number => Resources.Load<GridData>($"Levels/Level{number}")).ToArray();
+        public GameObject CoinPrefab = Resources.Load<GameObject>("Coin");
         public Ghost Ghost = Resources.Load<Ghost>("Ghost");
         public MapVisualSettings MapVisualSettings = Resources.Load<MapVisualSettings>("MapVisualSettings");
         

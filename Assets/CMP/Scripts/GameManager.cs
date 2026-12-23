@@ -12,6 +12,7 @@ namespace CMP.Scripts
         Scatter,
         Chase,
         GameOver,
+        LevelCompleted,
     }
 
     public class GameManager : MonoBehaviour
@@ -23,16 +24,18 @@ namespace CMP.Scripts
         private InputManager _inputManager;
         private GameHud _gameHud;
         private readonly List<Ghost> _ghosts = new();
+        private readonly Dictionary<Vector2Int, GameObject> _coins = new();
 
         public GameMode GameMode { get; private set; } = GameMode.Scatter;
 
         private void Start()
         {
-            var gridData = AssetDatabase.Instance.GridData;
+            var gridData = AssetDatabase.Instance.Levels[LevelProgress.CurrentLevel - 1];
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
             _inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);
             _pacman.Initialize(gridData, _inputManager);
             _gameHud = Instantiate(AssetDatabase.Instance.GameHudPrefab);
+            CreateCoins(gridData);
             CreateGhosts(gridData);
             CreateBackground(gridData);
             AdjustCamera(gridData);
@@ -53,7 +56,7 @@ namespace CMP.Scripts
             _isRestarting = false;
             _gameHud.ReadyText.enabled = false;
             SetCharactersEnabled(true);
-            AudioManager.Instance.PlayMusic(AudioManager.Instance.LevelMusic);
+            AudioManager.Instance.PlayMusic(AudioManager.Instance.LevelMusics[LevelProgress.CurrentLevel - 1]);
         }
 
         private void SetCharactersEnabled(bool isEnabled)
@@ -67,7 +70,17 @@ namespace CMP.Scripts
 
         private void Update()
         {
-            if (GameMode != GameMode.GameOver && IsPacmanCaught())
+            if (GameMode is GameMode.GameOver or GameMode.LevelCompleted)
+            {
+                return;
+            }
+
+            EatCoin();
+            if (_coins.Count == 0)
+            {
+                CompleteLevel();
+            }
+            else if (IsPacmanCaught())
             {
                 EndGame();
             }
@@ -77,6 +90,12 @@ namespace CMP.Scripts
         {
             _isRestarting = true;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        public static void OpenLevel(int level)
+        {
+            LevelProgress.CurrentLevel = level;
+            SceneManager.LoadScene(GameSettings.GameplaySceneName);
         }
 
         public static void OpenMainMenu()
@@ -105,6 +124,14 @@ namespace CMP.Scripts
             AudioManager.Instance.PlayMusic(AudioManager.Instance.ChaseMusic);
         }
 
+        private void EatCoin()
+        {
+            if (_coins.Remove(_pacman.CurrentCell, out var coin))
+            {
+                Destroy(coin);
+            }
+        }
+
         private bool IsPacmanCaught()
         {
             foreach (var ghost in _ghosts)
@@ -129,9 +156,34 @@ namespace CMP.Scripts
             Invoke(nameof(ShowGameOverScreen), GameSettings.GameOverScreenDelay);
         }
 
+        private void CompleteLevel()
+        {
+            GameMode = GameMode.LevelCompleted;
+            SetCharactersEnabled(false);
+            LevelProgress.CompleteCurrentLevel();
+            AudioManager.Instance.StopMusic();
+            AudioManager.Instance.PlaySfx(AudioManager.Instance.LevelCompletedSfx);
+            Invoke(nameof(ShowLevelCompletedScreen), GameSettings.LevelCompletedScreenDelay);
+        }
+
+        private void ShowLevelCompletedScreen()
+        {
+            Instantiate(AssetDatabase.Instance.LevelCompletedScreenPrefab);
+        }
+
         private void ShowGameOverScreen()
         {
             Instantiate(AssetDatabase.Instance.GameOverScreenPrefab);
+        }
+
+        private void CreateCoins(GridData gridData)
+        {
+            var parent = new GameObject("Coins").transform;
+            foreach (var cell in gridData.GetReachableCells(_pacman.CurrentCell))
+            {
+                var coin = Instantiate(AssetDatabase.Instance.CoinPrefab, (Vector2)cell, Quaternion.identity, parent);
+                _coins.Add(cell, coin);
+            }
         }
 
         private void CreateGhosts(GridData gridData)
@@ -164,7 +216,7 @@ namespace CMP.Scripts
                 Vector2.zero,AssetDatabase.Instance.MapVisualSettings.pixelsPerCell);
             var spriteRenderer = textureObject.AddComponent<SpriteRenderer>();
             spriteRenderer.sprite = targetSprite;
-            spriteRenderer.sortingOrder = -1;
+            spriteRenderer.sortingOrder = -2;
         }
         
         private void AdjustCamera(GridData gridData)

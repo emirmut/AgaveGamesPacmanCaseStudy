@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The build has two scenes in `Assets/Scenes/`: `MainMenuScene` (first) and `GameplayScene`, which also runs on its own in the Editor.
 
-All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. Extras on top of the brief: a main menu, a settings screen, music and sound effects, restart, settings and main menu buttons during play, and a game over screen with restart, main menu and quit buttons. The menu's Select Level button is disabled until level selection exists. There is no win condition, score or pellets.
+All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. Extras on top of the brief: five levels won by eating every coin, a level select screen, saved progress, a main menu, a settings screen, music and sound effects, restart, settings and main menu buttons during play, and a game over screen with restart, main menu and quit buttons. There is no score.
 
 ## Rule: never hand-edit `.meta`, `.unity` or `.prefab` files
 
@@ -57,11 +57,15 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Bootstrap.** `GameManager` is the only game script placed in `GameplayScene`, and the `MainMenu` prefab the only one in `MainMenuScene`. In `Start` it instantiates everything else from prefabs obtained through `AssetDatabase.Instance`, a plain C# singleton that loads by name from `Assets/CMP/Resources/`. Renaming an asset there breaks its load silently (null). New shared prefabs or settings should be added as fields on that class.
 
-**Board.** `GridData` (ScriptableObject) is the source of truth for the level: a flat `CellType[]` indexed `y * Width + x`, with y = 0 at the bottom. It is edited by painting cells in the custom inspector, `GridDataEditor`. `CellType` is serialized by integer value, so only append new members; reordering corrupts the level.
+**Board.** `GridData` (ScriptableObject) is the source of truth for a level: a flat `CellType[]` indexed `y * Width + x`, with y = 0 at the bottom. It is edited by painting cells in the custom inspector, `GridDataEditor`. `CellType` is serialized by integer value, so only append new members; reordering corrupts the level.
 
-- The level is 11x11. The house is two rows high: the three `AiSpawnZone` cells and three `Empty` cells above them, below the gate. So `Empty` does not always mean "outside the house".
+- All levels are 11x11 and share the same house, in the same place. `ReadyText` is placed inside it, above the ghosts. The house is two rows high: the three `AiSpawnZone` cells and three `Empty` cells above them, below the gate. So `Empty` does not always mean "outside the house".
 - `Pacman` marks Pacman's start cell, `AiSpawnZone` the ghost house, `AiGate` its exit, and `JoinGameCell` the cell outside the gate.
 - Pacman's walkable cells are given by `CellType.GetIsMovable()`. `GridData.IsCellMovable` takes an explicit list of allowed cells instead, for movers with different rules, such as ghosts leaving through the gate.
+
+**Levels and progress.** The grids are `Resources/Levels/Level1` to `Level5`, loaded into `AssetDatabase.Levels`. `LevelProgress` holds the current level (numbers start at 1) and saves the highest completed one in `PlayerPrefs`; a level is unlocked once the one before it is completed. Always enter a level with `GameManager.OpenLevel(level)`. To add one: a grid named `Level6`, its music in the `AudioManager` prefab, a button in the `LevelSelectScreen` prefab, and `GameSettings.LevelCount`. Avoid dead ends: the chase never stops, so their coins are very hard to get.
+
+**Coins.** `GameManager` puts a `Coin` on every cell Pacman can reach (`GridData.GetReachableCells`) and removes it when he is on that cell. Eating the last one completes the level, which is saved at once, and shows `LevelCompletedScreen`.
 
 **Coordinates.** One cell is one world unit, and cell `(x, y)` is centred at world `(x, y)`. The map sprite is offset by -0.5 to match. No colliders or physics are involved in the board; the map is a single texture generated at runtime by `MapTextureGenerator`, styled by the `MapVisualSettings` asset.
 
@@ -73,7 +77,7 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Level start.** `GameManager.StartLevel` keeps Pacman and the ghosts disabled, with `ReadyText` showing, until the opening music ends. After `GameManager.Restart()` this wait is skipped (`_isRestarting`). Ghost join delays count from that point.
 
-**Audio and settings.** `AudioManager.Instance` creates itself from its prefab on first use and survives scene changes. It holds all clips, plays one music track at a time, and saves the Music and SFX volumes in `PlayerPrefs`. Add `ButtonClickSound` to a button for the click sound. `SettingsScreen` pauses the game with `Time.timeScale` while open. Long music clips use the Streaming load type. The Level 2-5 and Level Completed clips are not used yet.
+**Audio and settings.** `AudioManager.Instance` creates itself from its prefab on first use and survives scene changes. It holds all clips, plays one music track at a time, and saves the Music and SFX volumes in `PlayerPrefs`. Add `ButtonClickSound` to a button for the click sound. `SettingsScreen` pauses the game with `Time.timeScale` while open. Long music clips use the Streaming load type. `LevelMusics` is in level order.
 
 **Pacman movement.** `Pacman` moves at constant speed towards `_targetCell`, one cell at a time, and picks the next cell on arrival. A requested turn is kept until it becomes possible; only a reversal takes effect between cells.
 
@@ -89,7 +93,7 @@ From the Agave Games case study brief.
   - `Chase`: starts for **all joined ghosts** when any one of them has Pacman in line of sight in its movement direction (no wall between) and within a set distance. They take the shortest path to Pacman, but change direction only at corners.
 - **Losing:** when any ghost gets within the catch distance, the game stops and Pacman plays `FailAnimation`.
 
-The brief does not say when Chase ends (here: never, until Pacman is caught) or how far a ghost can see (here: `AiSightDistance`). It does not mention pellets, a score or a win condition. Ask the user before adding any of these.
+The brief does not say when Chase ends (here: never, until Pacman is caught) or how far a ghost can see (here: `AiSightDistance`). It does not mention a win condition or coins, which the user asked for as extras, or a score. Ask the user before adding a score.
 
 ## Code conventions
 

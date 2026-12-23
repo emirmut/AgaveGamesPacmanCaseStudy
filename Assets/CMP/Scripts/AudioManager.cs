@@ -10,12 +10,13 @@ namespace CMP.Scripts
         [Header("Music")]
         public AudioClip MainMenuMusic;
         public AudioClip BeforeLevelStartMusic;
-        public AudioClip LevelMusic;
+        public AudioClip[] LevelMusics;
         public AudioClip ChaseMusic;
 
         [Header("SFX")]
         public AudioClip ButtonClickSfx;
         public AudioClip DeathSfx;
+        public AudioClip LevelCompletedSfx;
 
         private const string MusicVolumeKey = "MusicVolume";
         private const string SfxVolumeKey = "SfxVolume";

@@ -2,7 +2,7 @@ namespace CMP.Scripts
 {
     public static class GameSettings
     {
-        public const float AiMovementDuration = 0.25f; // increase this if pacman gets caught easily
+        public const float AiMovementDuration = 0.28f; // increase this if pacman gets caught easily
         public const float PacmanMovementDuration = 0.25f;
         public const int AiCharacterCount = 3;
         // Seconds each ghost waits in the house; needs one entry per ghost.
@@ -12,6 +12,10 @@ namespace CMP.Scripts
         public static float CatchDistance = 1f;
         // Seconds from being caught to the game over screen; leaves time for the fail animation.
         public const float GameOverScreenDelay = 1f;
+        // Seconds from eating the last coin to the level completed screen.
+        public const float LevelCompletedScreenDelay = 1f;
+        // Each level needs its own grid in Resources/Levels and music in the AudioManager prefab.
+        public const int LevelCount = 5;
         public static readonly Direction[] DirectionsToCheck =
             { Direction.Left, Direction.Right, Direction.Up, Direction.Down };
 

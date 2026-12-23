@@ -58,6 +58,28 @@ namespace CMP.Scripts
             return Grid[y * Width + x];
         }
         
+        // Every cell Pacman can get to, which leaves out the ghost house.
+        public HashSet<Vector2Int> GetReachableCells(Vector2Int start)
+        {
+            var cells = new HashSet<Vector2Int> { start };
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(start);
+
+            while (queue.Count > 0)
+            {
+                foreach (var neighbour in queue.Dequeue().GetNeighbours())
+                {
+                    var isMovable = GetCellAtOrDefault(neighbour, CellType.Invalid).GetIsMovable();
+                    if (isMovable && cells.Add(neighbour))
+                    {
+                        queue.Enqueue(neighbour);
+                    }
+                }
+            }
+
+            return cells;
+        }
+
         public bool IsCellMovable(Vector2Int cellCoords, List<CellType> availableCells)
         {
             return GetInBounds(cellCoords) && availableCells.Contains(GetCellAt(cellCoords));
