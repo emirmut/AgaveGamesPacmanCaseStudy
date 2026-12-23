@@ -33,6 +33,8 @@ namespace CMP.Scripts
         private void Update()
         {
             // There is no keyboard on most phones.
+            // I know utilizng Input Actions and Input Action Maps is a better way to do it, 
+            // but since this is here for only in case the game desired to be tested via keyboard, I preferred to do it in this way.
             var keyboard = Keyboard.current;
             if (keyboard == null)
             {
