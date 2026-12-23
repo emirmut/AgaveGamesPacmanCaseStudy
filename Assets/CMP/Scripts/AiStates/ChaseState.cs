@@ -11,6 +11,15 @@ namespace CMP.Scripts.AiStates
 
         protected override List<CellType> AvailableCells => MazeCells;
 
+        public override void Update()
+        {
+            LookForPacman();
+            if (GhostBlackboard.GameManager.GameMode == GameMode.Scatter)
+            {
+                GhostBlackboard.Ghost.ChangeState(new ScatterState(GhostBlackboard));
+            }
+        }
+
         public override Direction ChooseDirection()
         {
             var ghost = GhostBlackboard.Ghost;
