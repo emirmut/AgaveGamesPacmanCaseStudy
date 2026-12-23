@@ -162,6 +162,12 @@ namespace CMP.Scripts
             GameMode = GameMode.LevelCompleted;
             SetCharactersEnabled(false);
             LevelProgress.CompleteCurrentLevel();
+
+            // These would be drawn over the confetti.
+            _gameHud.gameObject.SetActive(false);
+            _inputManager.gameObject.SetActive(false);
+            Instantiate(AssetDatabase.Instance.ConfettiPrefab);
+
             AudioManager.Instance.StopMusic();
             AudioManager.Instance.PlaySfx(AudioManager.Instance.LevelCompletedSfx);
             Invoke(nameof(ShowLevelCompletedScreen), GameSettings.LevelCompletedScreenDelay);

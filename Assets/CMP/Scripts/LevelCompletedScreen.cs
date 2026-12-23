@@ -6,6 +6,7 @@ namespace CMP.Scripts
 {
     public class LevelCompletedScreen : MonoBehaviour
     {
+        public Canvas Canvas;
         public TMP_Text Title;
         public Button NextLevelButton;
         public Button LevelSelectButton;
@@ -14,6 +15,9 @@ namespace CMP.Scripts
 
         private void Awake()
         {
+            // Drawn by the camera, so the confetti can fall in front of it.
+            Canvas.worldCamera = Camera.main;
+
             if (LevelProgress.IsLastLevel)
             {
                 Title.text = "ALL LEVELS\nCOMPLETED";
