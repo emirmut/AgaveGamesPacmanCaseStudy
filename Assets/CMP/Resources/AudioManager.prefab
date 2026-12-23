@@ -50,10 +50,16 @@ MonoBehaviour:
   SfxSource: {fileID: 6262518696558604808}
   MainMenuMusic: {fileID: 8300000, guid: 08b658a5da368e1459fe1e9d182885ee, type: 3}
   BeforeLevelStartMusic: {fileID: 8300000, guid: 6dcc19ce759a6b640929288ecfc9416d, type: 3}
-  LevelMusic: {fileID: 8300000, guid: 3e2684a99956e4847940c1cc5094b9f0, type: 3}
+  LevelMusics:
+  - {fileID: 8300000, guid: 3e2684a99956e4847940c1cc5094b9f0, type: 3}
+  - {fileID: 8300000, guid: ea36068fc015fc94ca383617a138ee64, type: 3}
+  - {fileID: 8300000, guid: 932a14812dd1da64681cfc0912734c10, type: 3}
+  - {fileID: 8300000, guid: 5b82e47482a75f94ab20d6eeb03b9c2a, type: 3}
+  - {fileID: 8300000, guid: 33f38f6f256d15544b24a1610348ae5e, type: 3}
   ChaseMusic: {fileID: 8300000, guid: e8a7df293692ef540bbb85d41e0ae25e, type: 3}
   ButtonClickSfx: {fileID: 8300000, guid: a0deca5c8a8a5ab4a9c3c06da471bc62, type: 3}
   DeathSfx: {fileID: 8300000, guid: 30e04e7e130c97841bb06ce4071bf1ec, type: 3}
+  LevelCompletedSfx: {fileID: 8300000, guid: 3ca167d6c16cd294db42db66ea77e7dd, type: 3}
 --- !u!82 &7421230532117587240
 AudioSource:
   m_ObjectHideFlags: 0

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace CMP.Scripts
@@ -13,12 +12,10 @@ namespace CMP.Scripts
 
         private void Awake()
         {
-            PlayButton.onClick.AddListener(() => SceneManager.LoadScene(GameSettings.GameplaySceneName));
+            PlayButton.onClick.AddListener(() => GameManager.OpenLevel(LevelProgress.HighestUnlockedLevel));
+            SelectLevelButton.onClick.AddListener(() => Instantiate(AssetDatabase.Instance.LevelSelectScreenPrefab));
             SettingsButton.onClick.AddListener(() => Instantiate(AssetDatabase.Instance.SettingsScreenPrefab));
             QuitButton.onClick.AddListener(GameManager.Quit);
-
-            // Level selection does not exist yet.
-            SelectLevelButton.interactable = false;
         }
 
         private void Start()

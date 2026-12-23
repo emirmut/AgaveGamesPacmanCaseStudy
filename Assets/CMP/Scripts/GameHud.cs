@@ -10,9 +10,11 @@ namespace CMP.Scripts
         public Button MainMenuButton;
         public Button SettingsButton;
         public TMP_Text ReadyText;
+        public TMP_Text LevelText;
 
         private void Awake()
         {
+            LevelText.text = $"LEVEL {LevelProgress.CurrentLevel}";
             RestartButton.onClick.AddListener(GameManager.Restart);
             MainMenuButton.onClick.AddListener(GameManager.OpenMainMenu);
             SettingsButton.onClick.AddListener(() => Instantiate(AssetDatabase.Instance.SettingsScreenPrefab));
