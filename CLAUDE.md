@@ -71,7 +71,7 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Fades.** `GameManager.OpenLevel` loads through `ScreenFader.Instance`, which fades to black and back and blocks clicks meanwhile. `Restart()` and `OpenMainMenu()` load directly.
 
-**Coins.** `GameManager` puts a `Coin` on every cell Pacman can reach (`GridData.GetReachableCells`) and removes it when he is on that cell. Eating the last one completes the level, which is saved at once, and shows `LevelCompletedScreen`.
+**Coins.** `GameManager` puts a `Coin` on every cell Pacman can reach (`GridData.GetReachableCells`) and removes it when he is on that cell. Eating the last one completes the level, which is saved at once, and shows `LevelCompletedScreen`. The `Confetti` prefab (two Particle Systems) plays in front of that screen. Particles are always drawn below overlay canvases, so this screen is a camera canvas, and `CompleteLevel` hides `GameHud` and `InputManager`.
 
 **Coordinates.** One cell is one world unit, and cell `(x, y)` is centred at world `(x, y)`. The map sprite is offset by -0.5 to match. No colliders or physics are involved in the board; the map is a single texture generated at runtime by `MapTextureGenerator`, styled by the `MapVisualSettings` asset. Its background colour is see-through, so the level's image shows behind the map.
 

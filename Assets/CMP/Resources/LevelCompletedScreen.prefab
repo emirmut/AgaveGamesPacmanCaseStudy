@@ -188,9 +188,9 @@ Canvas:
   m_GameObject: {fileID: 1188149606025641169}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 0
+  m_RenderMode: 1
   m_Camera: {fileID: 0}
-  m_PlaneDistance: 100
+  m_PlaneDistance: 5
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
   m_OverrideSorting: 0
@@ -200,7 +200,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 10
   m_TargetDisplay: 0
 --- !u!114 &7299690228711598791
 MonoBehaviour:
@@ -254,6 +254,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6cde2713035e9764c99ac6e348c60268, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CMP.Scripts.LevelCompletedScreen
+  Canvas: {fileID: 7190065546214890777}
   Title: {fileID: 8730694533023690626}
   NextLevelButton: {fileID: 1604308081251425799}
   LevelSelectButton: {fileID: 3500774949643669664}
