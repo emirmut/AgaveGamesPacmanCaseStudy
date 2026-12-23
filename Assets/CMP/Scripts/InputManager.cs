@@ -30,11 +30,11 @@ namespace CMP.Scripts
             DownButton.onClick.AddListener(() => _requestedDirection = Direction.Down);
         }
 
+        // Read directly to keep it simple: the keys are only a shortcut for testing on a PC.
+        // Input Actions would be the better choice if the controls had to be rebindable or support gamepads.
         private void Update()
         {
             // Keys still work behind the settings screen, which pauses the game, so they are ignored there.
-            // I know utilizng Input Actions and Input Action Maps is a better way to do it, 
-            // but since this is here for only in case the game desired to be tested via keyboard, I preferred to do it in this way.
             var keyboard = Keyboard.current;
             if (keyboard == null || Time.timeScale == 0f)
             {
