@@ -3,7 +3,7 @@ namespace CMP.Scripts
     public static class GameSettings
     {
         // Seconds per cell for the ghosts on Easy, Normal and Hard; increase these if pacman gets caught easily.
-        public static readonly float[] AiMovementDurations = { 0.34f, 0.28f, 0.26f };
+        public static readonly float[] AiMovementDurations = { 0.34f, 0.30f, 0.26f };
         public const float PacmanMovementDuration = 0.25f;
         public const int AiCharacterCount = 3;
         // Seconds each ghost waits in the house; needs one entry per ghost.
