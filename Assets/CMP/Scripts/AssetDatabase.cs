@@ -18,6 +18,7 @@ namespace CMP.Scripts
         public LevelSelectScreen LevelSelectScreenPrefab = Resources.Load<LevelSelectScreen>("LevelSelectScreen");
         public GridData[] Levels = Enumerable.Range(1, GameSettings.LevelCount)
             .Select(number => Resources.Load<GridData>($"Levels/Level{number}")).ToArray();
+        public LevelBackground LevelBackgroundPrefab = Resources.Load<LevelBackground>("LevelBackground");
         public GameObject CoinPrefab = Resources.Load<GameObject>("Coin");
         public Ghost Ghost = Resources.Load<Ghost>("Ghost");
         public MapVisualSettings MapVisualSettings = Resources.Load<MapVisualSettings>("MapVisualSettings");
