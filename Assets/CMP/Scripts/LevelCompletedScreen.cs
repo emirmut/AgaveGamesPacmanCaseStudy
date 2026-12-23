@@ -24,10 +24,10 @@ namespace CMP.Scripts
                 NextLevelButton.interactable = false;
             }
 
-            NextLevelButton.onClick.AddListener(() => GameManager.OpenLevel(LevelProgress.CurrentLevel + 1));
+            NextLevelButton.onClick.AddListener(() => Navigation.OpenLevel(LevelProgress.CurrentLevel + 1));
             LevelSelectButton.onClick.AddListener(() => Instantiate(AssetDatabase.Instance.LevelSelectScreenPrefab));
-            MainMenuButton.onClick.AddListener(GameManager.OpenMainMenu);
-            QuitButton.onClick.AddListener(GameManager.Quit);
+            MainMenuButton.onClick.AddListener(Navigation.OpenMainMenu);
+            QuitButton.onClick.AddListener(Navigation.Quit);
         }
     }
 }

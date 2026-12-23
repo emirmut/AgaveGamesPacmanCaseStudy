@@ -21,24 +21,16 @@ namespace CMP.Scripts
             };
         }
 
-        public static Vector2Int ToVector2Int(this Direction cellType)
+        public static Vector2Int ToVector2Int(this Direction direction)
         {
-            switch (cellType)
+            return direction switch
             {
-                case Direction.None:
-                    return Vector2Int.zero;
-                case Direction.Left:
-                    return Vector2Int.left;
-                case Direction.Right:
-                    return Vector2Int.right;
-                case Direction.Up:
-                    return Vector2Int.up;
-                case Direction.Down:
-                    return Vector2Int.down;
-            }
-
-            Debug.Assert(false);
-            return Vector2Int.zero;
+                Direction.Left => Vector2Int.left,
+                Direction.Right => Vector2Int.right,
+                Direction.Up => Vector2Int.up,
+                Direction.Down => Vector2Int.down,
+                _ => Vector2Int.zero
+            };
         }
 
         public static Direction Reverse(this Direction direction)
@@ -51,28 +43,6 @@ namespace CMP.Scripts
                 Direction.Down => Direction.Up,
                 _ => Direction.None
             };
-        }
-        
-        public static Direction ToDirection(this Vector2Int vector)
-        {
-            if (vector == Vector2Int.left)
-            {
-                return Direction.Left;
-            }
-            if (vector == Vector2Int.right)
-            {
-                return Direction.Right;
-            }
-            if (vector == Vector2Int.up)
-            {
-                return Direction.Up;
-            }
-            if (vector == Vector2Int.down)
-            {
-                return Direction.Down;
-            }
-
-            return Direction.None;
         }
 
         public static bool IsAtCell(this Transform transform, Vector2Int cell)
@@ -88,21 +58,16 @@ namespace CMP.Scripts
             return transform.IsAtCell(cell) ? distance - Vector2.Distance(position, cell) : 0f;
         }
 
-        public static Quaternion ToQuaternion(this Direction dir)
+        // The sprites face up when they are not rotated.
+        public static Quaternion ToQuaternion(this Direction direction)
         {
-            switch (dir)
+            return direction switch
             {
-                case Direction.Left:
-                    return Quaternion.Euler(0, 0, 90);
-                case Direction.Right:
-                    return Quaternion.Euler(0, 0, -90);
-                case Direction.Up:
-                    return Quaternion.Euler(0, 0, 0);
-                case Direction.Down:
-                    return Quaternion.Euler(0, 0, 180);
-            }
-            
-            return Quaternion.identity;
+                Direction.Left => Quaternion.Euler(0f, 0f, 90f),
+                Direction.Right => Quaternion.Euler(0f, 0f, -90f),
+                Direction.Down => Quaternion.Euler(0f, 0f, 180f),
+                _ => Quaternion.identity
+            };
         }
     }
 }

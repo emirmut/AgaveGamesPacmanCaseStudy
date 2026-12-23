@@ -9,14 +9,10 @@ namespace CMP.Scripts.AiStates
 
         public InHouseState(GhostBlackboard blackboard) : base(blackboard)
         {
+            _remainingTime = blackboard.JoinDelay;
         }
 
         protected override List<CellType> AvailableCells { get; } = new() { CellType.AiSpawnZone, CellType.Empty };
-
-        public override void OnEnter()
-        {
-            _remainingTime = GhostBlackboard.JoinDelay;
-        }
 
         public override void Update()
         {

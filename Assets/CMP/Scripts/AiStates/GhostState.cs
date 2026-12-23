@@ -4,19 +4,22 @@ namespace CMP.Scripts.AiStates
 {
     public abstract class GhostState
     {
+        // The cells open to a ghost that has left the house.
+        protected static readonly List<CellType> MazeCells = new()
+            { CellType.Empty, CellType.Pacman, CellType.JoinGameCell };
+
+        protected readonly GhostBlackboard GhostBlackboard;
+
         protected GhostState(GhostBlackboard blackboard)
         {
             GhostBlackboard = blackboard;
         }
 
-        protected GhostBlackboard GhostBlackboard;
         protected abstract List<CellType> AvailableCells { get; }
 
-        public virtual void OnEnter()
+        public virtual void Update()
         {
         }
-
-        public abstract void Update();
 
         // Called each time the ghost reaches the centre of a cell.
         public abstract Direction ChooseDirection();
