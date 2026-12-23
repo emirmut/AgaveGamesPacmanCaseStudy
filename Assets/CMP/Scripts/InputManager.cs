@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace CMP.Scripts
@@ -27,6 +28,35 @@ namespace CMP.Scripts
             RightButton.onClick.AddListener(() => _requestedDirection = Direction.Right);
             UpButton.onClick.AddListener(() => _requestedDirection = Direction.Up);
             DownButton.onClick.AddListener(() => _requestedDirection = Direction.Down);
+        }
+
+        // Read directly to keep it simple: the keys are only a shortcut for testing on a PC.
+        // Input Actions would be the better choice if the controls had to be rebindable or support gamepads.
+        private void Update()
+        {
+            // There is no keyboard on most phones.
+            var keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
+            {
+                _requestedDirection = Direction.Left;
+            }
+            else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
+            {
+                _requestedDirection = Direction.Right;
+            }
+            else if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
+            {
+                _requestedDirection = Direction.Up;
+            }
+            else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
+            {
+                _requestedDirection = Direction.Down;
+            }
         }
 
         // Returns the last press once, so only one object should read it.
