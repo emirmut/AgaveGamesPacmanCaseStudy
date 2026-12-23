@@ -17,6 +17,7 @@ namespace CMP.Scripts
     [CreateAssetMenu(fileName = "NewGridData", menuName = "PacMan/Grid Data")]
     public class GridData : ScriptableObject
     {
+        public Sprite BackgroundImage;
         public int Width;
         public int Height;
         public CellType[] Grid;

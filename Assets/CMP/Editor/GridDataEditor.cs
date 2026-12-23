@@ -21,6 +21,8 @@ namespace CMP.Editor
         {
             serializedObject.Update();
 
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("BackgroundImage"));
+            EditorGUILayout.Space(10);
             DrawGridSettings();
             EditorGUILayout.Space(10);
             DrawPalette();

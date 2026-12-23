@@ -14,6 +14,11 @@ namespace CMP.Scripts
         public Color wallColor = new Color(0.2f, 0.5f, 1.0f);
         public Color gateColor = Color.white;
 
+        [Header("Background Image")]
+        [Tooltip("Lower values fade the level's image more, so the map is easier to see.")]
+        [Range(0f, 1f)]
+        public float backgroundImageBrightness = 0.35f;
+
         [Header("Wall Style")]
         [Tooltip("Thickness of wall outlines in pixels.")]
         [Range(1, 32)]

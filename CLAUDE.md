@@ -63,7 +63,9 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 - `Pacman` marks Pacman's start cell, `AiSpawnZone` the ghost house, `AiGate` its exit, and `JoinGameCell` the cell outside the gate.
 - Pacman's walkable cells are given by `CellType.GetIsMovable()`. `GridData.IsCellMovable` takes an explicit list of allowed cells instead, for movers with different rules, such as ghosts leaving through the gate.
 
-**Levels and progress.** The grids are `Resources/Levels/Level1` to `Level5`, loaded into `AssetDatabase.Levels`. `LevelProgress` holds the current level (numbers start at 1) and saves the highest completed one in `PlayerPrefs`; a level is unlocked once the one before it is completed. Always enter a level with `GameManager.OpenLevel(level)`. To add one: a grid named `Level6`, its music in the `AudioManager` prefab, a button in the `LevelSelectScreen` prefab, and `GameSettings.LevelCount`. Avoid dead ends: the chase never stops, so their coins are very hard to get.
+**Levels and progress.** The grids are `Resources/Levels/Level1` to `Level5`, loaded into `AssetDatabase.Levels`. `LevelProgress` holds the current level (numbers start at 1) and saves the highest completed one in `PlayerPrefs`; a level is unlocked once the one before it is completed. Always enter a level with `GameManager.OpenLevel(level)`. To add one: a grid named `Level6` with a background image, its music in the `AudioManager` prefab, a button in the `LevelSelectScreen` prefab, and `GameSettings.LevelCount`. Avoid dead ends: the chase never stops, so their coins are very hard to get.
+
+**Backgrounds.** Each grid has its own `BackgroundImage`. The `LevelBackground` prefab shows it behind the map, filling the screen at any shape, dimmed by `backgroundImageBrightness` in the `MapVisualSettings` asset.
 
 **Difficulty.** `DifficultySetting.Current` (Easy, Normal, Hard) is saved in `PlayerPrefs` and only changes the ghosts' speed, through `GameSettings.AiMovementDurations`. It applies at once, also during play.
 
@@ -71,7 +73,7 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Coins.** `GameManager` puts a `Coin` on every cell Pacman can reach (`GridData.GetReachableCells`) and removes it when he is on that cell. Eating the last one completes the level, which is saved at once, and shows `LevelCompletedScreen`.
 
-**Coordinates.** One cell is one world unit, and cell `(x, y)` is centred at world `(x, y)`. The map sprite is offset by -0.5 to match. No colliders or physics are involved in the board; the map is a single texture generated at runtime by `MapTextureGenerator`, styled by the `MapVisualSettings` asset.
+**Coordinates.** One cell is one world unit, and cell `(x, y)` is centred at world `(x, y)`. The map sprite is offset by -0.5 to match. No colliders or physics are involved in the board; the map is a single texture generated at runtime by `MapTextureGenerator`, styled by the `MapVisualSettings` asset. Its background colour is see-through, so the level's image shows behind the map.
 
 **Input.** The `InputManager` prefab is a UI canvas with four direction buttons. The last press is buffered and read with `ConsumeInput()`, which also clears it, so it should have a single consumer. `Direction` is declared in `InputManager.cs`; its conversions (`ToVector2Int`, `Reverse`, `ToQuaternion`, ...) are in `Extensions.cs`.
 

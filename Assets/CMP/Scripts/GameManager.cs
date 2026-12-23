@@ -37,6 +37,7 @@ namespace CMP.Scripts
             _gameHud = Instantiate(AssetDatabase.Instance.GameHudPrefab);
             CreateCoins(gridData);
             CreateGhosts(gridData);
+            CreateMap(gridData);
             CreateBackground(gridData);
             AdjustCamera(gridData);
             StartCoroutine(StartLevel());
@@ -208,6 +209,12 @@ namespace CMP.Scripts
         }
 
         private void CreateBackground(GridData gridData)
+        {
+            var brightness = AssetDatabase.Instance.MapVisualSettings.backgroundImageBrightness;
+            Instantiate(AssetDatabase.Instance.LevelBackgroundPrefab).Initialize(gridData.BackgroundImage, brightness);
+        }
+
+        private void CreateMap(GridData gridData)
         {
             var targetTexture = MapTextureGenerator.Generate(gridData, AssetDatabase.Instance.MapVisualSettings);
             var textureObject = new GameObject("MapTexture");

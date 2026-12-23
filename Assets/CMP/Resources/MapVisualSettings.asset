@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: MapVisualSettings
   m_EditorClassIdentifier: 
   pixelsPerCell: 16
-  backgroundColor: {r: 0, g: 0, b: 0, a: 1}
+  backgroundColor: {r: 0, g: 0, b: 0, a: 0.5}
   wallColor: {r: 0.08627452, g: 0.35045293, b: 0.9137255, a: 1}
   gateColor: {r: 0.6084906, g: 0.80405337, b: 1, a: 1}
+  backgroundImageBrightness: 0.35
   wallThickness: 1
   gateThickness: 2
   drawOuterBorder: 1
