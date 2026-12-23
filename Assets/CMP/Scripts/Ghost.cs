@@ -30,7 +30,7 @@ namespace CMP.Scripts
         private void Update()
         {
             _state.Update();
-            Move(Time.deltaTime / GameSettings.AiMovementDuration);
+            Move(Time.deltaTime / DifficultySetting.AiMovementDuration);
         }
 
         private void Move(float distance)

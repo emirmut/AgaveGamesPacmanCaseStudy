@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The build has two scenes in `Assets/Scenes/`: `MainMenuScene` (first) and `GameplayScene`, which also runs on its own in the Editor.
+Pac-Man case study: a 2D, grid-based game in Unity **6000.3.29f1** with URP. All game code and assets live in `Assets/CMP/`. The build has two scenes in `Assets/Scenes/`: `MainMenuScene` (first) and `GameplayScene`. Play Mode always starts in `MainMenuScene`, whichever scene is open, because of `Editor/PlayModeStartScene`.
 
-All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. Extras on top of the brief: five levels won by eating every coin, a level select screen, saved progress, a main menu, a settings screen, music and sound effects, restart, settings and main menu buttons during play, and a game over screen with restart, main menu and quit buttons. There is no score.
+All steps of the case study brief are implemented: the map, Pacman's movement, the ghosts and their states, and losing. Extras on top of the brief: five levels won by eating every coin, a level select screen, saved progress, a main menu, a settings screen with volumes and difficulty, fades between levels, music and sound effects, restart, settings and main menu buttons during play, and a game over screen with restart, main menu and quit buttons. There is no score.
 
 ## Rule: never hand-edit `.meta`, `.unity` or `.prefab` files
 
@@ -64,6 +64,10 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 - Pacman's walkable cells are given by `CellType.GetIsMovable()`. `GridData.IsCellMovable` takes an explicit list of allowed cells instead, for movers with different rules, such as ghosts leaving through the gate.
 
 **Levels and progress.** The grids are `Resources/Levels/Level1` to `Level5`, loaded into `AssetDatabase.Levels`. `LevelProgress` holds the current level (numbers start at 1) and saves the highest completed one in `PlayerPrefs`; a level is unlocked once the one before it is completed. Always enter a level with `GameManager.OpenLevel(level)`. To add one: a grid named `Level6`, its music in the `AudioManager` prefab, a button in the `LevelSelectScreen` prefab, and `GameSettings.LevelCount`. Avoid dead ends: the chase never stops, so their coins are very hard to get.
+
+**Difficulty.** `DifficultySetting.Current` (Easy, Normal, Hard) is saved in `PlayerPrefs` and only changes the ghosts' speed, through `GameSettings.AiMovementDurations`. It applies at once, also during play.
+
+**Fades.** `GameManager.OpenLevel` loads through `ScreenFader.Instance`, which fades to black and back and blocks clicks meanwhile. `Restart()` and `OpenMainMenu()` load directly.
 
 **Coins.** `GameManager` puts a `Coin` on every cell Pacman can reach (`GridData.GetReachableCells`) and removes it when he is on that cell. Eating the last one completes the level, which is saved at once, and shows `LevelCompletedScreen`.
 
