@@ -11,9 +11,9 @@ namespace CMP.Scripts
 
         private void Awake()
         {
-            RestartButton.onClick.AddListener(GameManager.Restart);
-            MainMenuButton.onClick.AddListener(GameManager.OpenMainMenu);
-            QuitButton.onClick.AddListener(GameManager.Quit);
+            RestartButton.onClick.AddListener(Navigation.RestartLevel);
+            MainMenuButton.onClick.AddListener(Navigation.OpenMainMenu);
+            QuitButton.onClick.AddListener(Navigation.Quit);
         }
     }
 }

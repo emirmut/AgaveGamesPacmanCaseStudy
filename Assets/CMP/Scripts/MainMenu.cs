@@ -12,10 +12,10 @@ namespace CMP.Scripts
 
         private void Awake()
         {
-            PlayButton.onClick.AddListener(() => GameManager.OpenLevel(LevelProgress.HighestUnlockedLevel));
+            PlayButton.onClick.AddListener(() => Navigation.OpenLevel(LevelProgress.HighestUnlockedLevel));
             SelectLevelButton.onClick.AddListener(() => Instantiate(AssetDatabase.Instance.LevelSelectScreenPrefab));
             SettingsButton.onClick.AddListener(() => Instantiate(AssetDatabase.Instance.SettingsScreenPrefab));
-            QuitButton.onClick.AddListener(GameManager.Quit);
+            QuitButton.onClick.AddListener(Navigation.Quit);
         }
 
         private void Start()

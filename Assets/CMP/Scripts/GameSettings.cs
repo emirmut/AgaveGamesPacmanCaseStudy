@@ -10,7 +10,7 @@ namespace CMP.Scripts
         public static readonly float[] AiJoinDelays = { 3f, 6f, 9f };
         // How many cells ahead a ghost can see Pacman.
         public const int AiSightDistance = 5;
-        public static float CatchDistance = 1f;
+        public const float CatchDistance = 1f;
         // Seconds from being caught to the game over screen; leaves time for Pacman to vanish.
         public const float GameOverScreenDelay = 1.5f;
         // Seconds for Pacman to fade out after being caught.
@@ -22,7 +22,7 @@ namespace CMP.Scripts
         public static readonly Direction[] DirectionsToCheck =
             { Direction.Left, Direction.Right, Direction.Up, Direction.Down };
 
-        public static float CameraPadding = 1f;
+        public const float CameraPadding = 1f;
         // Moves the camera up, leaving room above the map for the buttons.
         public const float CameraVerticalOffset = 1.6f;
 

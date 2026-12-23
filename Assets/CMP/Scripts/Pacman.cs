@@ -25,9 +25,9 @@ namespace CMP.Scripts
             transform.position = (Vector2)_targetCell;
         }
 
-        public void Fail()
+        // Fades out while the particles rise from Pacman's shape.
+        public void Vanish()
         {
-            // Pacman fades out while the particles rise from his shape.
             Animator.enabled = false;
             SpriteRenderer.DOFade(0f, GameSettings.VanishDuration).SetLink(gameObject);
             VanishParticles.Play();

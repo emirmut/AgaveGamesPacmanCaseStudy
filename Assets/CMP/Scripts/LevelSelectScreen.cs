@@ -15,7 +15,7 @@ namespace CMP.Scripts
             {
                 var level = i + 1;
                 LevelButtons[i].interactable = LevelProgress.IsUnlocked(level);
-                LevelButtons[i].onClick.AddListener(() => GameManager.OpenLevel(level));
+                LevelButtons[i].onClick.AddListener(() => Navigation.OpenLevel(level));
             }
 
             BackButton.onClick.AddListener(() => Destroy(gameObject));

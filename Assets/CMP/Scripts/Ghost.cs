@@ -24,7 +24,6 @@ namespace CMP.Scripts
         public void ChangeState(GhostState state)
         {
             _state = state;
-            _state.OnEnter();
         }
 
         private void Update()
@@ -54,8 +53,10 @@ namespace CMP.Scripts
         {
             CurrentDirection = direction;
             CurrentCell += direction.ToVector2Int();
-            LeftEye.transform.rotation = direction.ToQuaternion();
-            RightEye.transform.rotation = direction.ToQuaternion();
+
+            var eyeRotation = direction.ToQuaternion();
+            LeftEye.transform.rotation = eyeRotation;
+            RightEye.transform.rotation = eyeRotation;
         }
     }
 }

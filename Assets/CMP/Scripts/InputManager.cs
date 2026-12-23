@@ -19,33 +19,22 @@ namespace CMP.Scripts
         public Button UpButton;
         public Button DownButton;
 
-        Direction _currentDirection;
-        
+        private Direction _requestedDirection;
+
         private void Awake()
         {
-            LeftButton.onClick.AddListener(() =>
-            {
-                _currentDirection = Direction.Left;
-            });
-            RightButton.onClick.AddListener(() =>
-            {
-                _currentDirection = Direction.Right;
-            });
-            UpButton.onClick.AddListener(() =>
-            {
-                _currentDirection = Direction.Up;
-            });
-            DownButton.onClick.AddListener(() =>
-            {
-                _currentDirection = Direction.Down;
-            });
+            LeftButton.onClick.AddListener(() => _requestedDirection = Direction.Left);
+            RightButton.onClick.AddListener(() => _requestedDirection = Direction.Right);
+            UpButton.onClick.AddListener(() => _requestedDirection = Direction.Up);
+            DownButton.onClick.AddListener(() => _requestedDirection = Direction.Down);
         }
 
+        // Returns the last press once, so only one object should read it.
         public Direction ConsumeInput()
         {
-            var dir = _currentDirection;
-            _currentDirection = Direction.None;
-            return dir;
+            var direction = _requestedDirection;
+            _requestedDirection = Direction.None;
+            return direction;
         }
     }
 }

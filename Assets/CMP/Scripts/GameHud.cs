@@ -15,8 +15,8 @@ namespace CMP.Scripts
         private void Awake()
         {
             LevelText.text = $"LEVEL {LevelProgress.CurrentLevel}";
-            RestartButton.onClick.AddListener(GameManager.Restart);
-            MainMenuButton.onClick.AddListener(GameManager.OpenMainMenu);
+            RestartButton.onClick.AddListener(Navigation.RestartLevel);
+            MainMenuButton.onClick.AddListener(Navigation.OpenMainMenu);
             SettingsButton.onClick.AddListener(() => Instantiate(AssetDatabase.Instance.SettingsScreenPrefab));
         }
     }
