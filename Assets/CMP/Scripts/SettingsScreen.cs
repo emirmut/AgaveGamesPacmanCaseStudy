@@ -7,6 +7,10 @@ namespace CMP.Scripts
     {
         public Slider MusicSlider;
         public Slider SfxSlider;
+        // In the order of the Difficulty enum.
+        public Button[] DifficultyButtons;
+        public Color SelectedColor;
+        public Color UnselectedColor;
         public Button BackButton;
 
         private void Awake()
@@ -19,6 +23,13 @@ namespace CMP.Scripts
 
             MusicSlider.onValueChanged.AddListener(volume => AudioManager.Instance.MusicVolume = volume);
             SfxSlider.onValueChanged.AddListener(ChangeSfxVolume);
+            for (var i = 0; i < DifficultyButtons.Length; i++)
+            {
+                var difficulty = (Difficulty)i;
+                DifficultyButtons[i].onClick.AddListener(() => ChangeDifficulty(difficulty));
+            }
+
+            ShowSelectedDifficulty();
             BackButton.onClick.AddListener(() => Destroy(gameObject));
         }
 
@@ -26,6 +37,21 @@ namespace CMP.Scripts
         {
             Time.timeScale = 1f;
             PlayerPrefs.Save();
+        }
+
+        private void ChangeDifficulty(Difficulty difficulty)
+        {
+            DifficultySetting.Current = difficulty;
+            ShowSelectedDifficulty();
+        }
+
+        private void ShowSelectedDifficulty()
+        {
+            for (var i = 0; i < DifficultyButtons.Length; i++)
+            {
+                var isSelected = i == (int)DifficultySetting.Current;
+                DifficultyButtons[i].image.color = isSelected ? SelectedColor : UnselectedColor;
+            }
         }
 
         private void ChangeSfxVolume(float volume)

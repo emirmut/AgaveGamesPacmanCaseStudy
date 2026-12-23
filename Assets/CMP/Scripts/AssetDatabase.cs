@@ -10,6 +10,7 @@ namespace CMP.Scripts
         public Pacman PacmanPrefab = Resources.Load<Pacman>("Pacman");
         public InputManager InputManagerPrefab = Resources.Load<InputManager>("InputManager");
         public AudioManager AudioManagerPrefab = Resources.Load<AudioManager>("AudioManager");
+        public ScreenFader ScreenFaderPrefab = Resources.Load<ScreenFader>("ScreenFader");
         public SettingsScreen SettingsScreenPrefab = Resources.Load<SettingsScreen>("SettingsScreen");
         public GameHud GameHudPrefab = Resources.Load<GameHud>("GameHud");
         public GameOverScreen GameOverScreenPrefab = Resources.Load<GameOverScreen>("GameOverScreen");

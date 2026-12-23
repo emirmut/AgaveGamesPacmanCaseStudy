@@ -95,7 +95,7 @@ namespace CMP.Scripts
         public static void OpenLevel(int level)
         {
             LevelProgress.CurrentLevel = level;
-            SceneManager.LoadScene(GameSettings.GameplaySceneName);
+            ScreenFader.Instance.LoadScene(GameSettings.GameplaySceneName);
         }
 
         public static void OpenMainMenu()
