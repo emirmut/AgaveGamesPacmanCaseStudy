@@ -33,6 +33,8 @@ namespace CMP.Scripts
         private void Update()
         {
             // Keys still work behind the settings screen, which pauses the game, so they are ignored there.
+            // I know utilizng Input Actions and Input Action Maps is a better way to do it, 
+            // but since this is here for only in case the game desired to be tested via keyboard, I preferred to do it in this way.
             var keyboard = Keyboard.current;
             if (keyboard == null || Time.timeScale == 0f)
             {
