@@ -61,7 +61,7 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Coordinates.** One cell is one world unit, and cell `(x, y)` is centred at world `(x, y)`. The map sprite is offset by -0.5 to match. No colliders or physics are involved in the board; the map is a single texture generated at runtime by `MapTextureGenerator`, styled by the `MapVisualSettings` asset.
 
-**Input.** The `InputManager` prefab is a UI canvas with four direction buttons. The last press is buffered and read with `ConsumeInput()`, which also clears it, so it should have a single consumer. `Direction` is declared in `InputManager.cs`; its conversions (`ToVector2Int`, `Reverse`, `ToQuaternion`, ...) are in `Extensions.cs`.
+**Input.** The `InputManager` prefab is a UI canvas with four direction buttons; WASD and the arrow keys do the same. The last press is buffered and read with `ConsumeInput()`, which also clears it, so it should have a single consumer. `Direction` is declared in `InputManager.cs`; its conversions (`ToVector2Int`, `Reverse`, `ToQuaternion`, ...) are in `Extensions.cs`.
 
 **Ghost AI.** `Ghost` moves cell by cell and asks its current state for a direction at every cell centre (`ChooseDirection`); `Update` on the state handles transitions. States live in `Scripts/AiStates/`, share a per-ghost `GhostBlackboard`, and each declares the cells it may enter (`AvailableCells`). The order is `InHouseState` -> `JoiningGameState` -> `ScatterState` -> `ChaseState`. Ghosts in the maze share `GhostState.MazeCells`. `PathFinder` gives the first step of a shortest path; it reuses its collections, so it creates no garbage.
 
