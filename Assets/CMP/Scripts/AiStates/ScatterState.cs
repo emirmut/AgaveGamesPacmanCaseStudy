@@ -16,11 +16,7 @@ namespace CMP.Scripts.AiStates
 
         public override void Update()
         {
-            if (CanSeePacman())
-            {
-                GhostBlackboard.GameManager.StartChase();
-            }
-
+            LookForPacman();
             if (GhostBlackboard.GameManager.GameMode == GameMode.Chase)
             {
                 GhostBlackboard.Ghost.ChangeState(new ChaseState(GhostBlackboard));
@@ -40,29 +36,6 @@ namespace CMP.Scripts.AiStates
             }
 
             return _options.Count > 0 ? _options[Random.Range(0, _options.Count)] : reverse;
-        }
-
-        private bool CanSeePacman()
-        {
-            var ghost = GhostBlackboard.Ghost;
-            var step = ghost.CurrentDirection.ToVector2Int();
-            var pacmanCell = GhostBlackboard.Pacman.CurrentCell;
-            var cell = Vector2Int.RoundToInt(ghost.transform.position);
-            for (var i = 0; i < GameSettings.AiSightDistance; i++)
-            {
-                cell += step;
-                if (!GhostBlackboard.GridData.IsCellMovable(cell, AvailableCells))
-                {
-                    return false;
-                }
-
-                if (cell == pacmanCell)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 }

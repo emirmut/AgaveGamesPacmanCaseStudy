@@ -21,6 +21,7 @@ namespace CMP.Scripts
         private GameHud _gameHud;
         private readonly List<Ghost> _ghosts = new();
         private readonly Dictionary<Vector2Int, GameObject> _coins = new();
+        private float _lastSeenTime;
 
         public GameMode GameMode { get; private set; } = GameMode.Scatter;
 
@@ -56,17 +57,32 @@ namespace CMP.Scripts
             {
                 LoseLevel();
             }
+            else if (GameMode == GameMode.Chase && Time.time - _lastSeenTime >= GameSettings.ChaseGiveUpTime)
+            {
+                StopChase();
+            }
         }
 
-        public void StartChase()
+        // Called by any ghost that sees Pacman, on every frame that it does.
+        public void ReportPacmanSeen()
         {
-            if (GameMode != GameMode.Scatter)
+            _lastSeenTime = Time.time;
+            if (GameMode == GameMode.Scatter)
             {
-                return;
+                GameMode = GameMode.Chase;
+                AudioManager.Instance.PlayMusic(AudioManager.Instance.ChaseMusic);
             }
+        }
 
-            GameMode = GameMode.Chase;
-            AudioManager.Instance.PlayMusic(AudioManager.Instance.ChaseMusic);
+        private void StopChase()
+        {
+            GameMode = GameMode.Scatter;
+            PlayLevelMusic();
+        }
+
+        private static void PlayLevelMusic()
+        {
+            AudioManager.Instance.PlayMusic(AudioManager.Instance.LevelMusics[LevelProgress.CurrentLevel - 1]);
         }
 
         private void CreateCoins(GridData gridData)
@@ -113,7 +129,7 @@ namespace CMP.Scripts
 
             _gameHud.ReadyText.enabled = false;
             SetCharactersEnabled(true);
-            audioManager.PlayMusic(audioManager.LevelMusics[LevelProgress.CurrentLevel - 1]);
+            PlayLevelMusic();
         }
 
         private void SetCharactersEnabled(bool isEnabled)

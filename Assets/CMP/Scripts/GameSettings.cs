@@ -10,6 +10,8 @@ namespace CMP.Scripts
         public static readonly float[] AiJoinDelays = { 3f, 6f, 9f };
         // How many cells ahead a ghost can see Pacman.
         public const int AiSightDistance = 5;
+        // Seconds without any ghost seeing Pacman before they stop chasing him.
+        public const float ChaseGiveUpTime = 2f;
         public const float CatchDistance = 1f;
         // Seconds from being caught to the game over screen; leaves time for Pacman to vanish.
         public const float GameOverScreenDelay = 1.5f;
