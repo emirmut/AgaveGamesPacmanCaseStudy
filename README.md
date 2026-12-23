@@ -15,12 +15,26 @@ They are kept apart so that the required work can be read and reviewed on its ow
 
 **Contents**
 
+- [Download and play](#download-and-play)
 - [Running the project](#running-the-project)
 - [Controls](#controls)
 - [The `main` branch](#the-main-branch)
 - [The `extras` branch](#the-extras-branch)
 - [Differences at a glance](#differences-at-a-glance)
 - [Testing](#testing)
+
+## Download and play
+
+Both versions are ready to play on 64-bit Windows, without Unity:
+
+| Version | Download | Start |
+|---|---|---|
+| `main` | [EmirMut-Pacman-Main.zip](../../releases/download/v1.0/EmirMut-Pacman-Main.zip) (51 MB) | `AgaveGamesPacman.exe` |
+| `extras` | [EmirMut-Pacman-Extras.zip](../../releases/download/v1.0/EmirMut-Pacman-Extras.zip) (66 MB) | `AgaveGamesPacmanExtras.exe` |
+
+1. Extract the whole zip. The game does not run without the files next to it.
+2. Open the `.exe` file. Windows may show a warning because the game is not signed; choose **More info**, then **Run anyway**.
+3. To close the game, press Alt+F4 on `main`, or use Quit in the main menu on `extras`.
 
 ## Running the project
 
@@ -242,4 +256,4 @@ There is no automated test suite in the repository. Both branches were checked i
 - **Ghosts:** join times, no unnecessary turning back, chasing only after seeing Pacman, and turning only at corners.
 - **The rest of the game:** losing and restarting on both branches, and on `extras` also all five levels, saving, menus, difficulty, fades and the end of a chase.
 
-Both branches have also been built for Windows.
+Both branches have also been built for Windows; see [Download and play](#download-and-play).

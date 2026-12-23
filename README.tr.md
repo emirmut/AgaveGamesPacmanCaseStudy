@@ -15,12 +15,28 @@ Emir Mut tarafından, Agave Games'in teslim ettiği projenin üzerine Unity ile 
 
 **İçindekiler**
 
+- [İndirme ve oynama](#indirme-ve-oynama)
 - [Projeyi çalıştırma](#projeyi-çalıştırma)
 - [Kontroller](#kontroller)
 - [`main` branch'i](#main-branchi)
 - [`extras` branch'i](#extras-branchi)
 - [Kısaca farklar](#kısaca-farklar)
 - [Testler](#testler)
+
+<a id="indirme-ve-oynama"></a>
+
+## İndirme ve oynama
+
+Her iki sürüm de 64 bit Windows'ta, Unity olmadan oynanmaya hazırdır:
+
+| Sürüm | İndirme | Başlatma |
+|---|---|---|
+| `main` | [EmirMut-Pacman-Main.zip](../../releases/download/v1.0/EmirMut-Pacman-Main.zip) (51 MB) | `AgaveGamesPacman.exe` |
+| `extras` | [EmirMut-Pacman-Extras.zip](../../releases/download/v1.0/EmirMut-Pacman-Extras.zip) (66 MB) | `AgaveGamesPacmanExtras.exe` |
+
+1. Zip dosyasının tamamını çıkarın. Oyun, yanındaki dosyalar olmadan çalışmaz.
+2. `.exe` dosyasını açın. Oyun imzalı olmadığı için Windows bir uyarı gösterebilir; **Ek bilgi**, ardından **Yine de çalıştır** seçeneğine basın.
+3. Oyunu kapatmak için `main` sürümünde Alt+F4'e basın, `extras` sürümünde ana menüdeki Quit butonunu kullanın.
 
 ## Projeyi çalıştırma
 
@@ -242,4 +258,4 @@ Repository'de otomatik bir test paketi yoktur. Her iki branch de, Play Mode'da o
 - **Hayaletler:** oyuna katılma süreleri, gereksiz yere geri dönmeme, yalnızca Pacman'i gördükten sonra kovalama ve yalnızca köşelerde dönme.
 - **Oyunun geri kalanı:** her iki branch'te kaybetme ve yeniden başlatma; `extras` branch'inde ayrıca beş bölümün tamamı, kayıt, menüler, zorluk, geçişler ve chase'in bitişi.
 
-Her iki branch'in Windows build'i de alınmıştır.
+Her iki branch'in Windows build'i de alınmıştır; [İndirme ve oynama](#indirme-ve-oynama) bölümüne bakabilirsiniz.
