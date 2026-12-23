@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 
 namespace CMP.Scripts
@@ -5,7 +6,8 @@ namespace CMP.Scripts
     public class Pacman : MonoBehaviour
     {
         public Animator Animator;
-        private const string FailAnimationName = "FailAnimation";
+        public SpriteRenderer SpriteRenderer;
+        public ParticleSystem VanishParticles;
 
         private GridData _gridData;
         private InputManager _inputManager;
@@ -25,7 +27,10 @@ namespace CMP.Scripts
 
         public void Fail()
         {
-            Animator.Play(FailAnimationName);
+            // Pacman fades out while the particles rise from his shape.
+            Animator.enabled = false;
+            SpriteRenderer.DOFade(0f, GameSettings.VanishDuration).SetLink(gameObject);
+            VanishParticles.Play();
         }
 
         private void Update()

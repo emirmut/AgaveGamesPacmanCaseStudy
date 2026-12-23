@@ -11,8 +11,10 @@ namespace CMP.Scripts
         // How many cells ahead a ghost can see Pacman.
         public const int AiSightDistance = 5;
         public static float CatchDistance = 1f;
-        // Seconds from being caught to the game over screen; leaves time for the fail animation.
-        public const float GameOverScreenDelay = 1f;
+        // Seconds from being caught to the game over screen; leaves time for Pacman to vanish.
+        public const float GameOverScreenDelay = 1.5f;
+        // Seconds for Pacman to fade out after being caught.
+        public const float VanishDuration = 0.5f;
         // Seconds from eating the last coin to the level completed screen.
         public const float LevelCompletedScreenDelay = 1f;
         // Each level needs its own grid in Resources/Levels and music in the AudioManager prefab.

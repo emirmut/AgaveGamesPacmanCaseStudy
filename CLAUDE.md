@@ -85,6 +85,8 @@ There are no tests and no lint setup yet. There are also no asmdefs: game code c
 
 **Audio and settings.** `AudioManager.Instance` creates itself from its prefab on first use and survives scene changes. It holds all clips, plays one music track at a time, and saves the Music and SFX volumes in `PlayerPrefs`. Add `ButtonClickSound` to a button for the click sound. `SettingsScreen` pauses the game with `Time.timeScale` while open. Long music clips use the Streaming load type. `LevelMusics` is in level order.
 
+**Pacman's death.** `Pacman.Fail()` fades him out while `VanishParticles`, a Particle System inside the `Pacman` prefab, emits from his sprite's shape. It shares `Particle.mat` with the confetti. The `FailAnimation` clip is still in the project but unused.
+
 **Pacman movement.** `Pacman` moves at constant speed towards `_targetCell`, one cell at a time, and picks the next cell on arrival. A requested turn is kept until it becomes possible; only a reversal takes effect between cells.
 
 ## Requirements
@@ -97,7 +99,7 @@ From the Agave Games case study brief.
   - `JoiningGame`: leave through `AiGate` to `JoinGameCell`, one ghost at a time on staggered delays. A ghost that has joined never goes back into the house.
   - `Scatter`: pick a random direction at every corner (a cell where the ghost can change direction). Reverse only when there is no other way to go.
   - `Chase`: starts for **all joined ghosts** when any one of them has Pacman in line of sight in its movement direction (no wall between) and within a set distance. They take the shortest path to Pacman, but change direction only at corners.
-- **Losing:** when any ghost gets within the catch distance, the game stops and Pacman plays `FailAnimation`.
+- **Losing:** when any ghost gets within the catch distance, the game stops and Pacman plays `FailAnimation`. On `extras`, the user replaced that animation with the vanish effect; `main` still has it.
 
 The brief does not say when Chase ends (here: never, until Pacman is caught) or how far a ghost can see (here: `AiSightDistance`). It does not mention a win condition or coins, which the user asked for as extras, or a score. Ask the user before adding a score.
 
